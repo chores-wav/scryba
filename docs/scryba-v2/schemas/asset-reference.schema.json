@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/asset-reference.schema.json",
+  "title": "Scryba v2 asset reference",
+  "type": "object",
+  "required": ["reference", "status"],
+  "properties": {
+    "reference": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["included", "external", "missing", "inaccessible"] },
+    "path": { "$ref": "https://scryba.invalid/schemas/v2/package-path.schema.json" },
+    "uri": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "size": { "type": "integer", "minimum": 0, "maximum": 262144000 },
+    "mediaType": { "type": "string", "minLength": 1 },
+    "reason": { "type": "string", "minLength": 1 },
+    "name": { "type": "string" },
+    "contentId": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  },
+  "oneOf": [
+    {
+      "properties": { "status": { "const": "included" } },
+      "required": ["path", "sha256", "size", "mediaType"],
+      "not": { "anyOf": [{ "required": ["uri"] }, { "required": ["reason"] }] }
+    },
+    {
+      "properties": { "status": { "const": "external" } },
+      "required": ["uri"],
+      "not": { "anyOf": [{ "required": ["path"] }, { "required": ["sha256"] }, { "required": ["size"] }, { "required": ["reason"] }] }
+    },
+    {
+      "properties": { "status": { "enum": ["missing", "inaccessible"] } },
+      "required": ["reason"],
+      "not": { "anyOf": [{ "required": ["path"] }, { "required": ["sha256"] }, { "required": ["size"] }, { "required": ["uri"] }] }
+    }
+  ],
+  "additionalProperties": true
+}

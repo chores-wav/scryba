@@ -67,6 +67,8 @@ class PlannerModule {
     this.plannedChapterGoalField = document.querySelector('.planner-chapter-goal-field');
     this.plannedChapterGoalLabel = document.getElementById('planner-chapter-goal-label');
     this.plannedChapterPlanLabel = document.getElementById('planner-chapter-plan-label');
+    this.plannedChapterLinkField = document.getElementById('planner-linked-chapter-field');
+    this.plannedChapterLinkInput = document.getElementById('planner-linked-chapter');
   }
 
   bindEvents() {
@@ -159,6 +161,22 @@ class PlannerModule {
           if (action === 'delete') this.deletePlannedChapter(id);
           if (action === 'up') this.movePlannedChapter(id, -1);
           if (action === 'down') this.movePlannedChapter(id, 1);
+          return;
+        }
+        const gmButton = event.target.closest('[data-gm-planned-session]');
+        if (gmButton) {
+          const project = window.appState.getActiveProject();
+          const session = project?.planner?.plannedChapters?.find(item => item.id === gmButton.dataset.gmPlannedSession);
+          if (!project || !session) return;
+          const act = project.planner?.acts?.find(item => item.id === session.actId);
+          const chapter = project.chapters?.find(item => item.id === session.linkedChapterId);
+          const chapterSummary = chapter?.summary || (chapter?.content ? new DOMParser().parseFromString(chapter.content, 'text/html').body.textContent : '') || '';
+          window.dispatchEvent(new CustomEvent('scrybaOpenPlannedSession', { detail: {
+            projectId: project.id,
+            plannedSession: { ...session },
+            actTitle: act?.name || act?.title || '',
+            linkedChapter: chapter ? { id: chapter.id, title: chapter.title, summary: chapterSummary.slice(0, 800), contentHtml: window.editorModule?.sanitizeExportContent(chapter.content || '') || '' } : null
+          } }));
           return;
         }
         const card = event.target.closest('[data-planned-chapter-id]');
@@ -347,8 +365,20 @@ class PlannerModule {
       this.plannedChapterNameInput.value = chapter.title || '';
       this.plannedChapterGoalInput.value = chapter.wordGoal ?? '';
       this.plannedChapterPlanInput.value = chapter.plan || '';
+      if (this.plannedChapterLinkInput) this.plannedChapterLinkInput.value = chapter.linkedChapterId || '';
     }
     const isRpg = proj.type === 'rpg';
+    if (this.plannedChapterLinkField) this.plannedChapterLinkField.hidden = !isRpg;
+    if (this.plannedChapterLinkField) {
+      const label = this.plannedChapterLinkField.querySelector('label');
+      const hint = this.plannedChapterLinkField.querySelector('small');
+      if (label) label.textContent = isRpg ? 'Sess\u00e3o relacionada no Editor' : 'Cap\u00edtulo relacionado no Editor';
+      if (hint) hint.textContent = isRpg ? 'Vincule esta sess\u00e3o a uma sess\u00e3o do Editor de Escrita.' : 'Vincule este planejamento a um cap\u00edtulo j\u00e1 criado no Editor de Escrita.';
+    }
+    if (this.plannedChapterLinkInput) {
+      const currentValue = chapter?.linkedChapterId || '';
+      this.plannedChapterLinkInput.innerHTML = `<option value="">${isRpg ? 'Sem sess\u00e3o relacionada' : 'Sem cap\u00edtulo relacionado'}</option>${(proj.chapters || []).map(item => `<option value="${escapeHtml(item.id)}" ${item.id === currentValue ? 'selected' : ''}>${escapeHtml(item.title || (isRpg ? 'Sess\u00e3o sem t\u00edtulo' : 'Cap\u00edtulo sem t\u00edtulo'))}</option>`).join('')}`;
+    }
     this.plannedChapterModalTitle.textContent = chapter ? `Editar ${isRpg ? 'sessão' : 'planejamento'}` : `Planejar ${isRpg ? 'sessão' : 'capítulo'}`;
     this.plannedChapterNameInput.placeholder = isRpg ? 'Ex.: A chegada à Fortaleza Sombria' : 'Ex.: O chamado na floresta';
     this.plannedChapterPlanInput.placeholder = isRpg
@@ -391,12 +421,14 @@ class PlannerModule {
       existingChapter.title = title;
       existingChapter.wordGoal = wordGoal;
       existingChapter.plan = this.plannedChapterPlanInput.value.trim();
+      existingChapter.linkedChapterId = proj.type === 'rpg' ? this.plannedChapterLinkInput?.value || null : null;
     } else {
       proj.planner.plannedChapters.push({
         id: `plan-ch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         title,
         wordGoal,
-        plan: this.plannedChapterPlanInput.value.trim()
+        plan: this.plannedChapterPlanInput.value.trim(),
+        linkedChapterId: proj.type === 'rpg' ? this.plannedChapterLinkInput?.value || null : null
       });
     }
 
@@ -526,10 +558,12 @@ class PlannerModule {
               <div class="planned-chapter-actions">
                 <button type="button" data-planned-chapter-action="up" data-id="${escapeHtml(chapter.id)}" aria-label="Mover ${isRpg ? 'sessão' : 'capítulo'} para cima" title="Mover para cima" ${index === 0 ? 'disabled' : ''}>${iconSvg('arrow-right', 'icon-chevron-up')}</button>
                 <button type="button" data-planned-chapter-action="down" data-id="${escapeHtml(chapter.id)}" aria-label="Mover ${isRpg ? 'sessão' : 'capítulo'} para baixo" title="Mover para baixo" ${index === plannedChapters.length - 1 ? 'disabled' : ''}>${iconSvg('arrow-right', 'icon-chevron-down')}</button>
+                ${isRpg ? `<button type="button" data-gm-planned-session="${escapeHtml(chapter.id)}" title="Mestrar esta sessão" aria-label="Mestrar sessão ${escapeHtml(chapter.title)}"><span class="gm-mage-icon" aria-hidden="true"></span></button>` : ''}
                 <button type="button" class="is-danger" data-planned-chapter-action="delete" data-id="${escapeHtml(chapter.id)}" aria-label="Excluir ${isRpg ? 'sessão' : 'planejamento'}" title="Excluir">×</button>
               </div>
             </div>
             ${chapter.plan ? `<p>${escapeHtml(chapter.plan)}</p>` : `<p class="planned-chapter-placeholder">Clique para descrever o que acontece ${isRpg ? 'nesta sessão' : 'neste capítulo'}.</p>`}
+            ${isRpg && chapter.linkedChapterId ? `<small class="planned-linked-chapter">Sess\u00e3o do Editor: ${escapeHtml((proj.chapters || []).find(item => item.id === chapter.linkedChapterId)?.title || 'Sess\u00e3o removida')}</small>` : ''}
           </article>
         `).join('');
       }

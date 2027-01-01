@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "syncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+  "operations": [
+    {
+      "operationId": "870e714b-3cae-41a6-a326-ade93595f4c3",
+      "operationHash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "changesetId": "b33ec75f-2671-41c8-ad4c-9e8a973492fd",
+      "resultBaseId": "5f07ca46-75c4-4f3a-ad2e-2b18a958e0ae",
+      "appliedAt": "2026-11-07T16:00:00.000Z"
+    }
+  ]
+}

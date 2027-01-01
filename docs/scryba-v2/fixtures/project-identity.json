@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "syncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+  "projectIds": [
+    { "platform": "desktop", "deviceId": "desktop-fixture", "localProjectId": "fixture-desktop-01" },
+    { "platform": "mobile", "deviceId": "mobile-fixture", "localProjectId": "fixture-mobile-99" }
+  ],
+  "entityIds": [
+    {
+      "entityType": "character",
+      "syncEntityId": "character-universal-1",
+      "localIds": [
+        { "platform": "desktop", "localId": "desktop-character-1" },
+        { "platform": "mobile", "localId": "mobile-character-a" }
+      ]
+    },
+    {
+      "entityType": "chapter",
+      "syncEntityId": "chapter-universal-1",
+      "localIds": [
+        { "platform": "desktop", "localId": "chapter-1" }
+      ]
+    },
+    {
+      "entityType": "note",
+      "syncEntityId": "note-universal-1",
+      "localIds": [
+        { "platform": "desktop", "localId": "note-1" }
+      ]
+    }
+  ],
+  "futureIdentityMetadata": { "retained": true }
+}

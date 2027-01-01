@@ -1,3 +1,11 @@
+const audioPadIcon = name => {
+  const paths = {
+    play: '<path d="M8 5.5v13l10-6.5z"/>', pause: '<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>',
+    remove: '<path d="m6 6 12 12M18 6 6 18"/>',
+  };
+  return `<svg class="audio-track-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.play}</svg>`;
+};
+
 class AudioPadModule {
   static builtInTracks = {
     music: [
@@ -140,12 +148,12 @@ class AudioPadModule {
     }
     const files = await this.collectDroppedFiles(dataTransfer);
     const audioFiles = files.filter(file => /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|wma)$/i.test(file.name || ''));
-    const sourcePaths = [...new Set(audioFiles.map(file => window.nativeAPI?.getDroppedFilePath(file)).filter(Boolean))];
+    const sourcePaths = [...new Set(audioFiles.map(file => window.scrybaPlatform?.getDroppedFilePath(file)).filter(Boolean))];
     if (!sourcePaths.length) {
       this.showDropStatus(category, 'Nenhum arquivo de áudio compatível encontrado; os demais arquivos foram ignorados.');
       return;
     }
-    const result = await window.nativeAPI?.importDroppedProjectAudio({ folderPath: project.folderPath, category, sourcePaths });
+    const result = await window.scrybaPlatform?.importDroppedProjectAudio({ folderPath: project.folderPath, category, sourcePaths });
     if (!result?.success) {
       this.showDropStatus(category, `Não foi possível importar os arquivos: ${result?.error || 'erro desconhecido'}`);
       return;
@@ -217,7 +225,7 @@ class AudioPadModule {
       alert('Salve ou escolha uma pasta para o projeto antes de anexar áudios.');
       return;
     }
-    const result = await window.nativeAPI?.importProjectAudio({ folderPath: project.folderPath, category });
+    const result = await window.scrybaPlatform?.importProjectAudio({ folderPath: project.folderPath, category });
     if (result?.canceled) return;
     if (!result?.success) {
       alert(`Não foi possível adicionar o áudio: ${result?.error || 'erro desconhecido'}`);
@@ -233,7 +241,7 @@ class AudioPadModule {
   async resolveUrl(item, project) {
     if (item?.builtin) return item.url;
     if (!project?.folderPath || !item?.relativePath) return null;
-    const result = await window.nativeAPI?.resolveProjectAudio({ folderPath: project.folderPath, relativePath: item.relativePath });
+    const result = await window.scrybaPlatform?.resolveProjectAudio({ folderPath: project.folderPath, relativePath: item.relativePath });
     return result?.success ? result.fileUrl : null;
   }
 
@@ -257,7 +265,7 @@ class AudioPadModule {
       playButton.type = 'button';
       playButton.className = 'audio-track-play';
       playButton.setAttribute('aria-label', `${category === 'music' && this.activeMusicId === item.id && !this.musicPlayer.paused ? 'Pausar' : 'Tocar'} ${item.name}`);
-      playButton.textContent = category === 'music' && this.activeMusicId === item.id && !this.musicPlayer.paused ? 'Ⅱ' : '▶';
+      playButton.innerHTML = audioPadIcon(category === 'music' && this.activeMusicId === item.id && !this.musicPlayer.paused ? 'pause' : 'play');
       playButton.disabled = !url;
       playButton.addEventListener('click', () => category === 'music' ? this.toggleMusic(item, url) : this.playEffect(item, url));
 
@@ -278,7 +286,7 @@ class AudioPadModule {
         removeButton.type = 'button';
         removeButton.className = 'audio-track-remove';
         removeButton.setAttribute('aria-label', `Remover ${item.name}`);
-        removeButton.textContent = '×';
+        removeButton.innerHTML = audioPadIcon('remove');
         removeButton.addEventListener('click', () => this.removeAudio(category, item.id));
         row.append(removeButton);
       }
@@ -389,7 +397,7 @@ class AudioPadModule {
     const item = items.find(entry => entry.id === id);
     if (!item) return;
     if (item.relativePath && project?.folderPath) {
-      const removed = await window.nativeAPI?.removeProjectAudio({ folderPath: project.folderPath, relativePath: item.relativePath });
+      const removed = await window.scrybaPlatform?.removeProjectAudio({ folderPath: project.folderPath, relativePath: item.relativePath });
       if (!removed?.success) {
         alert(`Não foi possível remover o arquivo de áudio: ${removed?.error || 'erro desconhecido'}`);
         return;

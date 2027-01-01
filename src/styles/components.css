@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    COMPONENTES REUTILIZÁVEIS (MODAIS, BOTÕES, CARDS, BADGES, INPUTS)
    ========================================================================== */
 
@@ -334,6 +334,8 @@
   margin-top: 4px;
 }
 
+#proj-system-group[hidden] { display: none; }
+
 .type-option-card {
   border: 2px solid var(--border-subtle);
   border-radius: var(--radius-sm);
@@ -376,3 +378,34 @@
   color: var(--text-muted);
 }
 
+.sas-instruction {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  text-align: center;
+}
+.sas-code {
+  display: inline-block;
+  font-family: var(--font-mono, 'Courier New', monospace);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 8px;
+  color: var(--accent-brand);
+  padding: 10px 20px;
+  background: var(--bg-input);
+  border: 2px dashed var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin: 10px 0;
+}
+
+.local-sync-modal { max-width: 520px; }
+.local-sync-body { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.local-sync-body > p { margin: 0; }
+.character-share-review { width:100%; text-align:left; }
+.character-share-review h4 { margin:0 0 6px; }
+.character-share-review label { display:grid; gap:8px; margin-top:14px; }
+.character-share-review select { min-width:0; width:100%; padding:10px; border:1px solid var(--border-subtle); border-radius:8px; background:var(--bg-card); color:var(--text-main); }
+.character-share-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+#sync-devices-qr { display: block; width: min(300px, 70vw); height: auto; padding: 10px; border-radius: 12px; background: white; }
+.local-sync-address { max-width: 100%; overflow-wrap: anywhere; font-family: monospace; }
+.local-sync-hint { color: var(--text-secondary, #aaa); font-size: .92rem; }

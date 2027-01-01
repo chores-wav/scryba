@@ -6,6 +6,294 @@
   margin: 0 auto;
 }
 
+/* GALERIA DE LOCALIZAÇÕES DE MUNDO */
+.world-locations-view,
+.world-detail-view {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.world-locations-view[hidden],
+.world-detail-view[hidden] {
+  display: none !important;
+}
+
+.world-locations-header {
+  margin-bottom: 24px;
+}
+
+.world-locations-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.world-location-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  text-align: left;
+  font: inherit;
+  color: var(--text-main);
+  padding: 0;
+}
+
+.world-location-card:hover,
+.world-location-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--accent-brand);
+  outline: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.world-location-card-art {
+  position: relative;
+  display: grid;
+  height: 96px;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--accent-brand) 28%, transparent), transparent 70%),
+              linear-gradient(135deg, var(--bg-input), var(--bg-card));
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.world-location-card-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--accent-brand);
+  background: var(--bg-card);
+  color: var(--accent-brand-light);
+  font-size: 1.5rem;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-brand) 15%, transparent);
+}
+
+.world-location-card-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.world-location-btn-edit,
+.world-location-btn-delete {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.world-location-card:hover .world-location-btn-edit,
+.world-location-card:hover .world-location-btn-delete,
+.world-location-btn-edit:focus-visible,
+.world-location-btn-delete:focus-visible {
+  opacity: 1;
+}
+
+.world-location-btn-edit:hover {
+  background: var(--bg-active);
+  color: var(--text-main);
+  border-color: var(--border-focus);
+}
+
+.world-location-btn-delete:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+.world-location-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 20px 18px;
+}
+
+.world-location-card-type {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-brand-light);
+}
+
+.world-location-card-title {
+  margin: 6px 0 0;
+  font-family: var(--font-serif-title);
+  font-size: 1.12rem;
+  font-weight: 650;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+.world-location-card-desc {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.world-location-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.world-location-stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.world-location-card-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-brand-light);
+}
+
+.world-location-card-open span {
+  transition: transform 150ms ease;
+}
+
+.world-location-card:hover .world-location-card-open span {
+  transform: translateX(4px);
+}
+
+/* ESTADO VAZIO DE LOCALIZAÇÕES */
+.world-locations-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  padding: 40px 20px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+  text-align: center;
+  background: var(--bg-card);
+}
+
+.world-locations-empty-icon {
+  font-size: 2.5rem;
+  color: var(--text-faint);
+  margin-bottom: 14px;
+}
+
+.world-locations-empty h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  color: var(--text-main);
+  font-family: var(--font-serif-title);
+}
+
+.world-locations-empty p {
+  margin: 0 0 20px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  max-width: 440px;
+}
+
+/* CABEÇALHO DO DETALHE DA LOCALIZAÇÃO */
+.world-detail-header {
+  margin-bottom: 24px;
+}
+
+.world-detail-heading {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.world-location-back {
+  align-self: flex-start;
+  margin: 0 0 12px -10px;
+  padding: 5px 10px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.world-location-back:hover {
+  color: var(--text-main);
+}
+
+.world-detail-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.world-detail-title-row h2 {
+  margin: 0;
+  font-family: var(--font-serif-title);
+  font-size: 1.55rem;
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.world-location-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.world-location-delete:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.world-location-description {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.world-location-modal {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.world-location-description-field {
+  margin-top: 14px !important;
+}
+
 .world-nav-subtabs {
   display: flex;
   gap: 12px;
@@ -324,38 +612,24 @@
   font-size: 0.78rem;
 }
 
-@media (max-width: 600px) {
-  .world-topic-gallery-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 
-  .world-topic-entry-list {
-    grid-template-columns: 1fr;
-  }
-
-  .world-topic-modal-body {
-    padding: 16px;
-  }
-
-  .world-topic-entry-buttons {
-    opacity: 1;
-  }
-}
 
 /* Grid de Magias */
 .spells-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
+  columns: 300px;
+  column-gap: 20px;
 }
 
 .spell-card {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 20px;
+  break-inside: avoid;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--accent-brand) 7%, var(--bg-card)), var(--bg-card) 62%);
-  border: 1px solid color-mix(in srgb, var(--accent-brand) 34%, var(--border-subtle));
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 18px;
   display: flex;
@@ -370,7 +644,7 @@
   z-index: 0;
   inset: 0;
   background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent-brand) 13%, transparent), transparent 55%);
-  opacity: 0.8;
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -383,7 +657,7 @@
   width: 42px;
   height: 2px;
   background: var(--accent-brand-light);
-  opacity: 0.8;
+  display: none;
   pointer-events: none;
 }
 
@@ -391,8 +665,9 @@
 
 .spell-card:hover {
   border-color: var(--accent-brand);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent-brand) 12%, transparent);
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 .spell-card-header {
@@ -405,7 +680,7 @@
 .spell-name {
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--accent-brand-light, #c4b5fd);
+  color: var(--text-main);
 }
 
 .spell-meta-tags {
@@ -416,7 +691,8 @@
 }
 
 .spell-tag {
-  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-hover);
   padding: 3px 8px;
   border-radius: 4px;
   color: var(--text-muted);
@@ -440,7 +716,7 @@
   flex-shrink: 0;
   padding: 4px 9px;
   border: 1px solid var(--border-subtle);
-  border-radius: 4px;
+  border-radius: 999px;
   color: var(--accent-brand-light, #fca5a5);
   font-size: 0.7rem;
   font-weight: 600;
@@ -465,7 +741,7 @@
 }
 
 .spell-empty-state {
-  grid-column: 1 / -1;
+  column-span: all;
   padding: 42px 20px;
   text-align: center;
   border: 1px dashed var(--border-subtle);
@@ -521,6 +797,16 @@
   border-radius: 20px 6px 20px 6px;
   pointer-events: none;
 }
+
+.spell-detail-effect { white-space: pre-line; }
+
+.spell-detail-table { width: 100%; }
+.spell-detail-table h3 { margin: 0 0 9px; font-size: 0.95rem; }
+.spell-detail-table-scroll { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 10px; }
+.spell-detail-table table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.spell-detail-table th, .spell-detail-table td { padding: 9px 11px; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
+.spell-detail-table th { color: var(--accent-brand-light); background: color-mix(in srgb, var(--accent-brand) 10%, var(--bg-card)); }
+.spell-detail-table tr:last-child td { border-bottom: 0; }
 
 .spell-detail-close {
   position: absolute;
@@ -644,21 +930,25 @@
   overflow-wrap: anywhere;
 }
 
-.spell-detail-effect-wrap {
-  min-height: 240px;
-  padding: 18px;
-  background: color-mix(in srgb, var(--accent-brand) 5%, var(--bg-input));
-  border: 1px solid color-mix(in srgb, var(--accent-brand) 43%, var(--border-subtle));
-  border-radius: 19px 8px 19px 8px;
-}
-
 .spell-detail-effect {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  min-height: 240px;
+  max-height: none;
+  box-sizing: border-box;
+  overflow: visible;
+  padding: 18px;
   margin: 0;
   color: var(--text-main);
   font-size: 0.91rem;
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--accent-brand) 5%, var(--bg-input));
+  border: 1px solid color-mix(in srgb, var(--accent-brand) 43%, var(--border-subtle));
+  border-radius: 19px 8px 19px 8px;
 }
 
 .spell-detail-lore {
@@ -696,22 +986,5 @@
   border-color: color-mix(in srgb, var(--success) 42%, var(--border-subtle));
 }
 
-@media (max-width: 520px) {
-  .spell-detail-card {
-    gap: 13px;
-    padding: 25px 19px;
-  }
 
-  .spell-detail-stats {
-    grid-template-columns: 1fr;
-  }
-
-  .spell-detail-stat {
-    min-height: 52px;
-  }
-
-  .spell-detail-effect-wrap {
-    min-height: 180px;
-  }
-}
 

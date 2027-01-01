@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/canonical-state.schema.json",
+  "title": "Scryba v2 canonical synchronization state",
+  "type": "object",
+  "required": ["schemaVersion", "canonicalization", "syncId", "project", "entityIds", "assets", "resources", "opaquePayloads", "tombstones", "participants", "conflicts"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "canonicalization": { "const": "RFC8785" },
+    "syncId": { "type": "string", "format": "uuid" },
+    "project": {
+      "type": "object",
+      "required": ["type", "title", "data"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "data": { "type": "object" }
+      },
+      "additionalProperties": true
+    },
+    "entityIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["entityType", "syncEntityId"],
+        "properties": {
+          "entityType": { "type": "string", "minLength": 1 },
+          "syncEntityId": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "assets": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["sha256", "size", "mediaType"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "size": { "type": "integer", "minimum": 0 },
+          "mediaType": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "resources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["reference", "status"],
+        "properties": {
+          "reference": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["included", "external", "missing", "inaccessible"] },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "size": { "type": "integer", "minimum": 0 },
+          "mediaType": { "type": "string", "minLength": 1 },
+          "uri": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "contentId": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        },
+        "oneOf": [
+          { "properties": { "status": { "const": "included" } }, "required": ["sha256", "size", "mediaType"] },
+          { "properties": { "status": { "const": "external" } }, "required": ["uri"] },
+          { "properties": { "status": { "enum": ["missing", "inaccessible"] } }, "required": ["reason"] }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "opaquePayloads": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["opaqueId", "namespace", "kind", "originPlatform", "logicalLocation", "references", "sha256"],
+        "properties": {
+          "opaqueId": { "type": "string", "format": "uuid" },
+          "namespace": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["unknown-field", "unknown-module", "platform-data", "binary", "resource", "metadata", "legacy"] },
+          "originPlatform": { "enum": ["desktop", "mobile", "legacy", "unknown"] },
+          "logicalLocation": { "type": "string", "minLength": 1 },
+          "references": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tombstones": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["tombstoneId", "entityType", "entityId", "operationId", "actorDeviceId", "sequence", "causalContext"],
+        "properties": {
+          "tombstoneId": { "type": "string", "format": "uuid" },
+          "entityType": { "type": "string", "minLength": 1 },
+          "entityId": { "type": "string", "minLength": 1 },
+          "operationId": { "type": "string", "format": "uuid" },
+          "actorDeviceId": { "type": "string", "minLength": 1 },
+          "sequence": { "type": "integer", "minimum": 1 },
+          "causalContext": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+          "acknowledgements": { "type": "array", "uniqueItems": true, "items": { "type": "object" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "participants": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["deviceId", "platform", "participantGeneration", "status", "acknowledgedSequence"],
+        "properties": {
+          "deviceId": { "type": "string", "minLength": 1 },
+          "platform": { "enum": ["desktop", "mobile"] },
+          "participantGeneration": { "type": "integer", "minimum": 1 },
+          "status": { "enum": ["active", "revoked", "needsResync"] },
+          "acknowledgedSequence": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["conflictId", "target", "operationIds", "status"],
+        "properties": {
+          "conflictId": { "type": "string", "format": "uuid" },
+          "target": { "type": "object" },
+          "operationIds": { "type": "array", "items": { "type": "string", "format": "uuid" }, "uniqueItems": true },
+          "status": { "enum": ["pending", "resolved"] },
+          "resolution": { "type": ["object", "null"] }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,30 @@
+.spell-page-header { width:100%; min-width:0; display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr); grid-template-rows:auto auto; align-items:center; column-gap:28px; row-gap:8px; }
+.spell-page-heading { grid-column:1; grid-row:1 / span 2; }
+.spell-page-header > #btn-new-spell { grid-column:2; grid-row:1; justify-self:end; }
+.spell-page-header > .spell-catalog-controls { grid-column:2; grid-row:2; align-self:end; margin:0 0 2px; }
+.spell-catalog-controls { width:100%; min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.spell-catalog-controls[hidden],.spell-catalog-attribution[hidden] { display:none; }
+.spell-catalog-controls > input { flex:1 1 280px; }
+.spell-catalog-controls > span { margin-left:auto; color:var(--text-muted); font-size:.82rem; white-space:nowrap; }
+.spell-control-menu { position:relative; flex:0 0 44px; width:44px; height:44px; }
+.spell-control-menu > summary { box-sizing:border-box; width:44px; height:44px; display:flex; align-items:center; justify-content:center; padding:0; border:1px solid var(--border-subtle); border-radius:10px; color:var(--text-main); background:var(--bg-card); cursor:pointer; list-style:none; text-align:center; font-size:0; line-height:0; }
+.spell-control-menu > summary::-webkit-details-marker { display:none; }
+.spell-control-menu > summary::before { content:""; display:block; width:20px; height:20px; flex:0 0 20px; margin:0; background:var(--accent-brand); mask:center/contain no-repeat; -webkit-mask:center/contain no-repeat; }
+.spell-filter-menu > summary::before { mask-image:url("../../assets/spell-filter.png"); -webkit-mask-image:url("../../assets/spell-filter.png"); }
+.spell-sort-menu > summary::before { mask-image:url("../../assets/spell-sort.png"); -webkit-mask-image:url("../../assets/spell-sort.png"); }
+.spell-control-menu[open] > summary,.spell-control-menu.is-active > summary { border-color:var(--accent-brand); }
+.spell-control-panel { box-sizing:border-box; position:absolute; z-index:20; top:calc(100% + 8px); right:0; left:auto; display:grid; gap:12px; width:min(280px,calc(100vw - 32px)); max-width:calc(100vw - 32px); min-width:0; padding:14px; border:1px solid var(--border-subtle); border-radius:12px; background:var(--bg-card); box-shadow:0 12px 32px #0005; }
+.spell-control-panel label { display:grid; gap:6px; color:var(--text-muted); font-size:.78rem; }
+.spell-control-panel .form-select { width:100%; min-width:0; }
+.spell-sort-menu .spell-control-panel { width:min(240px,calc(100vw - 32px)); gap:4px; }
+.spell-sort-options button { width:100%; padding:10px 12px; border:0; border-radius:8px; background:transparent; color:var(--text-main); text-align:left; cursor:pointer; font:inherit; }
+.spell-sort-options button:hover,.spell-sort-options button:focus-visible { outline:none; background:var(--bg-card-hover); }
+.spell-sort-options button[aria-pressed="true"] { background:color-mix(in srgb,var(--accent-brand) 18%,var(--bg-card)); color:var(--accent-brand-light); }
+.spell-standard-badge { display:inline-flex; width:max-content; padding:4px 8px; border:1px solid var(--border-subtle); border-radius:999px; color:var(--accent-brand); font-size:.68rem; letter-spacing:.04em; }
+.spell-card[data-spell-builtin="true"] .spell-card-actions { display:none; }
+.spell-catalog-attribution { margin:14px 0 24px; color:var(--text-muted); font-size:.76rem; line-height:1.55; }
+.spell-catalog-attribution summary { color:var(--text-main); cursor:pointer; }
+.spell-catalog-attribution a { color:var(--accent-brand); }
+@media(max-width:760px) { .spell-page-header { grid-template-columns:minmax(0,1fr) auto; column-gap:12px; } .spell-page-heading { grid-column:1/-1; grid-row:1; } .spell-page-header > #btn-new-spell { grid-column:1/-1; grid-row:2; justify-self:end; } .spell-page-header > .spell-catalog-controls { grid-column:1/-1; grid-row:3; } .spell-catalog-controls { gap:8px; } .spell-catalog-controls > input { flex:1 1 160px; min-width:0; } .spell-catalog-controls > span { flex-basis:100%; margin-left:0; } }
+@media(max-width:900px) { .world-view { padding-right:24px; padding-left:24px; } }
+@media(max-width:600px) { .world-view { padding-right:16px; padding-left:16px; } }

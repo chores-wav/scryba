@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "syncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+  "type": "book",
+  "title": "Caderno das Marés",
+  "description": "Fixture fictícia de escrita.",
+  "data": {
+    "chapters": [
+      {
+        "id": "chapter-1",
+        "title": "A ponte",
+        "content": [{ "type": "paragraph", "text": "A maré subiu antes do amanhecer." }]
+      }
+    ],
+    "planner": { "wordGoal": 12000, "acts": [] },
+    "notes": [{ "id": "note-1", "text": "Rever o desfecho." }]
+  }
+}

@@ -18,6 +18,10 @@ class DiceRollerModule {
     this.selectedDice = new Map();
     this.projectId = null;
     this.bindEvents();
+    this.modalObserver = new MutationObserver(records => {
+      if (records.some(record => record.target instanceof Element && record.target.matches('.modal-overlay'))) this.updateVisibility();
+    });
+    this.modalObserver.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
     this.updateVisibility();
     window.appState.subscribe(() => this.updateVisibility());
   }
@@ -48,14 +52,21 @@ class DiceRollerModule {
     const project = window.appState.getActiveProject();
     const isHome = window.appRouter?.appRoot?.classList.contains('in-home');
     const isRpg = project?.type === 'rpg' && !isHome;
+    const activeModals = [...document.querySelectorAll('.modal-overlay.active')];
+    const hasUnscopedModal = activeModals.some(modal => !modal.dataset.workspacePaneScope);
+    const scopedModal = [...activeModals].reverse().find(modal => modal.dataset.workspacePaneScope);
     if (this.projectId !== project?.id) {
       this.projectId = project?.id || null;
       this.history = [];
       this.renderHistory();
       this.closeHistory();
     }
-    if (this.root) this.root.hidden = !isRpg;
-    if (!isRpg) this.close();
+    if (this.root) {
+      this.root.hidden = !isRpg || hasUnscopedModal;
+      if (scopedModal) this.root.dataset.workspaceModalPane = scopedModal.dataset.workspacePaneScope;
+      else delete this.root.dataset.workspaceModalPane;
+    }
+    if (!isRpg || hasUnscopedModal) this.close();
   }
 
   isOpen() {

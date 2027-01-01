@@ -5,7 +5,7 @@
 
 .scryba-home-viewport {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100%;
   background-color: var(--bg-home);
   display: flex;
   flex-direction: column;
@@ -51,9 +51,61 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 600px) {
-  .home-settings-button { top: 14px; left: 14px; }
+.home-character-share-button {
+  position: absolute;
+  z-index: 5;
+  top: 70px;
+  left: 22px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  color: var(--accent-brand);
+  background: color-mix(in srgb, var(--accent-brand) 13%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--accent-brand) 55%, var(--border-subtle));
+  border-radius: 11px;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
+.home-homebrew-button { top: 118px; }
+.home-homebrew-button .homebrew-button-icon { width: 24px; height: 24px; }
+.homebrew-modal { padding: 0; border: 1px solid var(--border-subtle); border-radius: 14px; color: var(--text-main); background: var(--bg-panel); box-shadow: 0 24px 80px #0009; }
+.homebrew-modal::backdrop { background: #0009; backdrop-filter: blur(3px); }
+.homebrew-modal { position: fixed; inset: 50% auto auto 50%; transform: translate(-50%, -50%); margin: 0; box-sizing: border-box; width: min(760px, calc(100vw - 32px)); max-height: min(88dvh, 900px); overflow: auto; }
+.homebrew-modal .modal-content { padding: 22px; }
+.homebrew-modal .homebrew-library-list { display: grid; gap: 8px; max-height: 32vh; overflow: auto; margin: 16px 0; }
+.homebrew-modal .homebrew-entry { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border-subtle); border-radius: 10px; }
+.homebrew-modal .homebrew-entry small { display: block; color: var(--text-muted); margin-top: 3px; }
+.homebrew-modal .homebrew-editor { display: grid; gap: 12px; border-top: 1px solid var(--border-subtle); padding-top: 16px; }
+.homebrew-modal .homebrew-editor[hidden] { display: none; }
+.homebrew-modal .homebrew-editor label { display: grid; gap: 5px; color: var(--text-muted); font-size: 12px; }
+.homebrew-modal .homebrew-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.homebrew-modal .homebrew-fields > p { grid-column: 1/-1; color: var(--text-muted); }
+.homebrew-modal .homebrew-fields label { min-width: 0; }
+.homebrew-modal .homebrew-fields label:has(textarea[name="description"]), .homebrew-modal .homebrew-fields label:has(textarea[name="features"]), .homebrew-modal .homebrew-fields label:has(textarea[name="effect"]) { grid-column: 1/-1; }
+.homebrew-modal input, .homebrew-modal textarea, .homebrew-modal select { width: 100%; padding: 9px 10px; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; font: inherit; }
+@media (max-width: 560px) { .homebrew-modal .homebrew-fields { grid-template-columns: 1fr; } .homebrew-modal .homebrew-entry { grid-template-columns: 1fr auto; } }
+
+.home-character-share-button > .scryba-icon { width: 20px; height: 20px; }
+.home-character-share-plus {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border: 2px solid var(--bg-home);
+  border-radius: 50%;
+  color: var(--bg-home);
+  background: var(--accent-brand);
+  font: 700 13px/1 Arial, sans-serif;
+}
+.home-character-share-button:hover { background: color-mix(in srgb, var(--accent-brand) 24%, var(--bg-card)); border-color: var(--accent-brand); transform: translateY(-1px); }
+.home-character-share-button:focus-visible { outline: 2px solid var(--accent-brand); outline-offset: 3px; }
+
+
 
 /* Container Centralizado */
 .scryba-home-container {
@@ -288,3 +340,15 @@
   color: var(--text-main);
   transform: translateX(3px);
 }
+
+
+
+.scryba-validation-result {
+  border-left: 3px solid var(--accent-primary, #a78bfa);
+}
+
+.scryba-validation-result.is-valid { border-left-color: #34d399; }
+.scryba-validation-result.is-valid-with-warnings,
+.scryba-validation-result.is-incomplete { border-left-color: #fbbf24; }
+.scryba-validation-result.is-invalid,
+.scryba-validation-result.is-incompatible { border-left-color: #f87171; }

@@ -1,0 +1,27 @@
+.sessions-history { width:min(1100px,100%); margin:0 auto; padding:clamp(22px,4vw,48px); color:var(--text-main); }
+.sessions-history-header { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-bottom:24px; }
+.sessions-history-header span { color:var(--accent-brand); font-size:10px; font-weight:800; letter-spacing:.14em; }
+.sessions-history-header h1 { margin:6px 0; font:600 clamp(26px,3vw,38px)/1.15 var(--font-serif-title,Georgia,serif); }
+.sessions-history-header p { color:var(--text-muted); }
+.sessions-history-header button,.sessions-campaign-grid button { padding:10px 14px; border:1px solid var(--border-subtle); border-radius:9px; background:var(--bg-card); color:var(--text-main); cursor:pointer; }
+.sessions-campaign-grid,.sessions-history-list { display:grid; gap:12px; }
+.sessions-campaign-grid { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+.sessions-campaign-grid button { display:grid; gap:7px; padding:18px; text-align:left; }
+.sessions-campaign-grid button span,.sessions-campaign-grid button small { color:var(--text-muted); }
+.sessions-campaign-grid button:hover,.sessions-history-header button:hover { border-color:var(--accent-brand); }
+.sessions-record { padding:16px; border:1px solid var(--border-subtle); border-radius:11px; background:var(--bg-card); }
+.sessions-record>header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.sessions-record>header>div { display:grid; gap:4px; }
+.sessions-record>header small,.sessions-record p { color:var(--text-muted); font-size:12px; }
+.sessions-record>header>span { color:var(--accent-brand); font-size:11px; font-weight:750; }
+.sessions-record-actions { display:flex; align-items:center; gap:10px; }
+.sessions-record-actions button { padding:6px 10px; border:1px solid var(--border-subtle); border-radius:7px; background:transparent; color:var(--text-muted); cursor:pointer; }
+.sessions-record-actions button:hover { border-color:#b94a4a; color:#f08080; }
+.sessions-record-clocks { display:flex; flex-wrap:wrap; gap:7px; }
+.sessions-record-clocks span { color:var(--accent-brand); font-size:11px; }
+.sessions-record details { margin-top:10px; color:var(--text-muted); font-size:12px; }
+.sessions-record-details { display:grid; gap:6px; margin-top:8px; }
+.sessions-record-details article { display:grid; gap:3px; padding:8px; border-radius:7px; background:var(--bg-card-hover); }
+.sessions-record-details article span,.sessions-record-details>span { color:var(--text-muted); }
+.sessions-record pre { margin:12px 0 0; padding:12px; border-radius:7px; background:var(--bg-card-hover); white-space:pre-wrap; overflow-wrap:anywhere; }
+.sessions-history-empty { padding:18px; border:1px dashed var(--border-subtle); border-radius:9px; color:var(--text-muted); }

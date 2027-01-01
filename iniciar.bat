@@ -1,8 +1,8 @@
 @echo off
 cd /d "%~dp0"
-title Editor RPG - Grimorio & Manuscrito
+title Scryba
 echo ==============================================
-echo   Iniciando o Grimorio & Manuscrito...
+echo   Iniciando o Scryba...
 echo ==============================================
 npm.cmd start
 pause

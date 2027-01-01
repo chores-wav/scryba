@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/asset-references.schema.json",
+  "title": "Scryba v2 asset reference collection",
+  "type": "object",
+  "required": ["schemaVersion", "references"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "references": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "https://scryba.invalid/schemas/v2/asset-reference.schema.json" },
+      "maxItems": 100000
+    }
+  },
+  "additionalProperties": true
+}

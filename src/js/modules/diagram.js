@@ -1,4 +1,32 @@
 /** Canvas espacial para organizar cartões e conexões do projeto. */
+const canvasItemEsc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+function collectProjectAttachables(project) {
+  const items = [], seen = new Set(), hidden = new Set(["diagram", "sourceDesktopProject", "blob", "bytes", "binary", "assets", "portrait", "avatar", "schema", "schemaVersion", "createdAt", "updatedAt", "id"]);
+  const add = (item, path) => {
+    const label = [item.title, item.name, item.label, item.displayName, item.heading, item.spellName, item.term, item.text].find(value => typeof value === "string" && value.trim());
+    if (!label) return;
+    const desc = [item.description, item.summary, item.notes, item.content, item.effect, item.plan, item.location, item.date].find(value => typeof value === "string" && value.trim()) || "";
+    const sourceRef = { path: path.join("."), itemId: String(item.id || path.join(".")), source: path[0] || "project" };
+    const key = `${sourceRef.source}:${sourceRef.itemId}:${sourceRef.path}`;
+    if (seen.has(key)) return; seen.add(key);
+    const group = ({ chapters:"Escrita", characters:"Personagens", notes:"Anotações", world:"Mundo", spells:"Magias", moodboard:"Mural de Estética", galleryImages:"Galeria", timeline:"Linha do Tempo", familyTrees:"Árvore Genealógica", planner:"Planejador", gmPanel:"Painel Mestrar", bestiary:"Bestiário" })[path[0]] || path[0] || "Projeto";
+    const kind = `${path.join(" ")} ${group}`.toLocaleLowerCase("pt-BR");
+    const type = /character|personagem|member|person/i.test(kind) ? "personagem" : /image|gallery|mural|imagem|visual/i.test(kind) ? "imagem" : /place|location|local|cidade|world|mundo|geografia/i.test(kind) ? "cidade" : /spell|magia|ability/i.test(kind) ? "magia" : /event|timeline|sess[aã]o|chapter/i.test(kind) ? "evento" : /group|faction|organiza/i.test(kind) ? "grupo" : "nota";
+    items.push({ key, label: label.trim().slice(0,160), desc: String(desc).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,700), group, type, sourceRef, imageSrc:[item.imageSrc,item.image,item.src,item.url].find(value=>typeof value==="string"&&/^(https?:|data:image\/)/i.test(value))||"" });
+  };
+  const scan = (value, path = [], depth = 0, arrayItem = false) => {
+    if (!value || typeof value !== "object" || depth > 7 || items.length > 1200) return;
+    if (Array.isArray(value)) { value.forEach((child,index)=>scan(child,[...path,String(index)],depth+1,true)); return; }
+    if (arrayItem || value.id) add(value,path);
+    for (const [key,child] of Object.entries(value)) {
+      if (hidden.has(key) || key.startsWith("_") || child == null) continue;
+      if (typeof child === "string" && path[0] === "world" && child.trim().length > 12) add({id:key,title:key,description:child},[...path,key]);
+      else if (typeof child === "object") scan(child,[...path,key],depth+1,Array.isArray(value));
+    }
+  };
+  scan(project);
+  return items.sort((a,b)=>a.group.localeCompare(b.group,"pt-BR")||a.label.localeCompare(b.label,"pt-BR"));
+}
 class DiagramModule {
   constructor() {
     this.canvasView = document.querySelector('#view-canvas .canvas-view');
@@ -7,6 +35,7 @@ class DiagramModule {
     this.canvasSurface = document.getElementById('canvas-surface');
     this.svgLines = document.getElementById('connections-svg');
     this.btnAddNode = document.getElementById('btn-add-node');
+    this.btnAttachItem = document.getElementById('btn-attach-project-item');
     this.btnConnect = document.getElementById('btn-connect-nodes');
     this.btnZoomIn = document.getElementById('btn-canvas-zoom-in');
     this.btnZoomOut = document.getElementById('btn-canvas-zoom-out');
@@ -50,6 +79,7 @@ class DiagramModule {
 
   bindEvents() {
     this.btnAddNode?.addEventListener('click', () => this.openNodeModal());
+    this.btnAttachItem?.addEventListener('click', () => this.openAttachItemDialog());
     document.getElementById('btn-close-node-modal')?.addEventListener('click', () => this.closeNodeModal());
     document.getElementById('btn-cancel-node-modal')?.addEventListener('click', () => this.closeNodeModal());
     this.formNode?.addEventListener('submit', event => {
@@ -176,6 +206,28 @@ class DiagramModule {
     return project.diagram;
   }
 
+  openAttachItemDialog() {
+    const project = window.appState.getActiveProject();
+    if (!project) return;
+    const items = collectProjectAttachables(project);
+    if (!items.length) { window.showToast?.("Crie personagens, lugares, imagens ou outros registros para anexar ao mapa."); return; }
+    const dialog = document.createElement("dialog");
+    dialog.className = "canvas-attach-dialog";
+    dialog.innerHTML = `<header><div><span>ITENS DO PROJETO</span><h2>Anexar ao mapa mental</h2></div><button type="button" data-attach-close aria-label="Fechar">×</button></header><p>Escolha um item existente para criar um card vinculado. Depois, conecte-o aos cards livres.</p><input type="search" data-attach-search placeholder="Buscar personagem, lugar, imagem…"><div class="canvas-attach-results" data-attach-results>${items.map(item=>`<button type="button" data-attach-key="${canvasItemEsc(item.key)}"><span>${canvasItemEsc(item.group)}</span><strong>${canvasItemEsc(item.label)}</strong>${item.desc?`<small>${canvasItemEsc(item.desc)}</small>`:""}</button>`).join("")}</div>`;
+    const results=dialog.querySelector("[data-attach-results]"),search=dialog.querySelector("[data-attach-search]");
+    search.addEventListener("input",()=>{const query=search.value.toLocaleLowerCase("pt-BR");results.querySelectorAll("[data-attach-key]").forEach(button=>{button.hidden=!button.textContent.toLocaleLowerCase("pt-BR").includes(query);});});
+    dialog.addEventListener("click",event=>{
+      if(event.target.closest("[data-attach-close]")||event.target===dialog){dialog.close();dialog.remove();return;}
+      const button=event.target.closest("[data-attach-key]");if(!button)return;
+      const item=items.find(candidate=>candidate.key===button.dataset.attachKey);if(!item)return;
+      const diagram=this.getDiagram();
+      if(diagram.nodes.some(node=>node.sourceRef?.source===item.sourceRef.source&&node.sourceRef?.itemId===item.sourceRef.itemId&&node.sourceRef?.path===item.sourceRef.path)){window.alert("Esse item já está anexado neste mapa.");return;}
+      const rect=this.viewport.getBoundingClientRect(),center=this.screenToWorld(rect.left+rect.width/2,rect.top+rect.height/2),position=this.findFreeNodePosition(center.x-130,center.y-70,260,140,diagram.nodes);
+      diagram.nodes.push({id:`node-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,label:item.label,type:item.type,desc:item.desc,x:position.x,y:position.y,sourceRef:item.sourceRef,sourceLabel:item.group,...(item.imageSrc?{sourceImage:item.imageSrc}:{})});
+      window.appState.updateActiveProject({diagram});this.render();dialog.close();dialog.remove();
+    });
+    document.body.append(dialog);dialog.showModal();search.focus();
+  }
   openNodeModal(nodeId = null) {
     const project = window.appState.getActiveProject();
     const node = nodeId ? project?.diagram?.nodes?.find(item => item.id === nodeId) : null;
@@ -873,7 +925,7 @@ class DiagramModule {
         : { x: 0, y: 0, zoom: 1 };
     }
     this.canvasSurface.innerHTML = diagram.nodes.map(node => {
-      const iconByType = { personagem: 'user', cidade: 'building', magia: 'sparkles', evento: 'shield', grupo: 'users', nota: 'note' };
+      const iconByType = { personagem: 'user', cidade: 'building', imagem: 'image', magia: 'sparkles', evento: 'shield', grupo: 'users', nota: 'note' };
       const icon = iconSvg(iconByType[node.type] || 'note');
       const selected = this.selectedNodeId === node.id;
       return `
@@ -884,7 +936,7 @@ class DiagramModule {
           <button type="button" class="node-connect-zone node-connect-right" data-node-connect="right" aria-label="Criar conexão a partir da lateral direita"></button>
           <button type="button" class="node-connect-zone node-connect-top" data-node-connect="top" aria-label="Criar conexão a partir do topo"></button>
           <button type="button" class="node-connect-zone node-connect-bottom" data-node-connect="bottom" aria-label="Criar conexão a partir da base"></button>
-          <div class="node-card-topline"><span>${icon} ${escapeHtml(node.type || 'nota')}</span>
+          <div class="node-card-topline"><span>${icon} ${escapeHtml(node.type || 'nota')}</span>${node.sourceRef ? `<span class="node-source-badge">Anexado · ${escapeHtml(node.sourceLabel || 'Item do projeto')}</span>` : ''}
             <span class="node-card-actions">
               <button type="button" data-node-action="edit" data-node-id="${escapeHtml(node.id)}" aria-label="Editar cartão">${iconSvg('edit')}</button>
               <button type="button" data-node-action="delete" data-node-id="${escapeHtml(node.id)}" aria-label="Remover cartão">${iconSvg('close')}</button>

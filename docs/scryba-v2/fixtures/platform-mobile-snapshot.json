@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "platform": "mobile",
+  "localProjectId": "fixture-mobile-99",
+  "snapshotVersion": "mobile-indexeddb-v3",
+  "payload": {
+    "project": { "id": "fixture-mobile-99", "metadata": { "title": "Fixture Mobile" } },
+    "tools": { "future-tool": { "opaqueData": { "keep": ["all", "values"] } } },
+    "binaryAssetIds": ["mobile-asset-1"]
+  }
+}

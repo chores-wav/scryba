@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/conflicts.schema.json",
+  "title": "Scryba v2 conflict collection",
+  "type": "object",
+  "required": ["schemaVersion", "syncId", "baseId", "conflicts"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "syncId": { "type": "string", "format": "uuid" },
+    "baseId": { "type": "string", "format": "uuid" },
+    "conflicts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["conflictId", "baseId", "target", "operationIds", "status", "reason", "alternatives", "resolution"],
+        "properties": {
+          "conflictId": { "type": "string", "format": "uuid" },
+          "baseId": { "type": "string", "format": "uuid" },
+          "target": {
+            "type": "object",
+            "required": ["entityType", "entityId"],
+            "properties": {
+              "entityType": { "type": "string", "minLength": 1 },
+              "entityId": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": true
+          },
+          "operationIds": { "type": "array", "minItems": 2, "items": { "type": "string", "format": "uuid" }, "uniqueItems": true },
+          "status": { "enum": ["pending", "resolved"] },
+          "reason": { "type": "string", "minLength": 1 },
+          "alternatives": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "required": ["operationId"],
+              "properties": {
+                "operationId": { "type": "string", "format": "uuid" },
+                "payloadPath": { "$ref": "https://scryba.invalid/schemas/v2/package-path.schema.json" },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+              },
+              "additionalProperties": true
+            }
+          },
+          "resolution": {
+            "type": ["object", "null"],
+            "required": ["operationId", "selectedAlternativeOperationId", "resolvedByDeviceId", "baseId"],
+            "properties": {
+              "operationId": { "type": "string", "format": "uuid" },
+              "selectedAlternativeOperationId": { "type": "string", "format": "uuid" },
+              "resolvedByDeviceId": { "type": "string", "minLength": 1 },
+              "baseId": { "type": "string", "format": "uuid" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "pending" } }, "required": ["status"] },
+            "then": { "properties": { "resolution": { "type": "null" } } }
+          },
+          {
+            "if": { "properties": { "status": { "const": "resolved" } }, "required": ["status"] },
+            "then": { "properties": { "resolution": { "type": "object" } } }
+          }
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

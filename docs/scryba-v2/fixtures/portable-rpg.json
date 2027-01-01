@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "syncId": "b9c697c9-98a5-43e9-9f35-22afceaeab1a",
+  "type": "rpg",
+  "title": "Os Sinos de Vidro",
+  "description": "Fixture fictícia de RPG.",
+  "data": {
+    "characters": [{ "id": "char-1", "name": "Nilo", "sheets": { "system-x": { "level": 2 } } }],
+    "world": { "entries": [{ "id": "place-1", "kind": "location", "name": "Ponte Velha" }] },
+    "timeline": [{ "id": "event-1", "title": "A primeira sessão" }],
+    "tools": { "dice": { "lastRoll": [2, 5] } }
+  }
+}

@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    DESIGN SYSTEM - SCRYBA (DARK MODE PURO - MINIMALISTA & ELEGANTE)
    ========================================================================== */
 
@@ -288,7 +288,7 @@
   background-image: radial-gradient(ellipse at 90% 0%, rgba(183, 115, 51, 0.11), transparent 42%), radial-gradient(ellipse at 0% 100%, rgba(65, 112, 106, 0.07), transparent 38%);
 }
 
-/* Reset BÃ¡sico */
+/* Reset Básico */
 * {
   margin: 0;
   padding: 0;
@@ -320,7 +320,7 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--border-focus);
 }
-/* Ãcones vetoriais compartilhados pela interface */
+/* Ícones vetoriais compartilhados pela interface */
 .scryba-icon-definitions {
   position: absolute;
   width: 0;

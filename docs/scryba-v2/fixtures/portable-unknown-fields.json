@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "syncId": "fcff5ae8-716d-41c4-96df-0aaad2d42028",
+  "type": "book",
+  "title": "Fixture com extensão futura",
+  "data": {
+    "chapters": [],
+    "futureModule": { "opaque": [1, "do-not-drop", { "flag": true }] }
+  },
+  "futureRootProperty": { "vendor": "fixture", "value": 42 }
+}

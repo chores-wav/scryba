@@ -70,6 +70,15 @@ function completeSampleTemplates(book, rpg) {
     geografia: 'Vesper fica no vale entre a Fortaleza de Vesper, a Floresta de Vidro e a capital Solária. A Ponte dos Barqueiros é a rota de comércio e a entrada mais discreta da cidade.',
     topicEntries: Object.fromEntries(['politica','leis','bioma','clima','economia','religiao','geografia'].map((key, i) => [key, [{ id: `book-wb-${key}`, title: ['Conselho dos Sete','Édito da Chama','Floresta de Vidro','Inverno Longo','Guilda dos Barqueiros','Culto da Chama Eterna','Ponte dos Barqueiros'][i], description: book.world[key] }]]))
   };
+  book.world.locations = [
+    {
+      id: 'book-loc-solaria',
+      name: 'Império de Solária',
+      type: 'Império & Baronatos',
+      description: 'O Império de Solária é governado por uma coroa e sete baronatos. O Conselho dos Sete controla impostos e tropas no vale.',
+      topicEntries: book.world.topicEntries
+    }
+  ];
   book.diagram = { nodes: [
     { id: 'book-node-arthur', label: 'Arthur', type: 'personagem', x: 120, y: 120, desc: 'Herdeiro exilado' }, { id: 'book-node-elara', label: 'Elara', type: 'personagem', x: 400, y: 40, desc: 'Guardiã da prova' },
     { id: 'book-node-lys', label: 'Lys', type: 'personagem', x: 400, y: 210, desc: 'Rede das guildas' }, { id: 'book-node-maelis', label: 'Maelis', type: 'personagem', x: 680, y: 40, desc: 'Decifra a tinta solar' },
@@ -96,7 +105,7 @@ function completeSampleTemplates(book, rpg) {
     { id: 'book-event-6', title: 'Julgamento público e pacto novo', date: '2025-01-16', category: 'Desfecho', location: 'Praça de Solária', people: 'Elara; Arthur; Maelis; Von Klaus; Conselho', description: 'A Casa é absolvida e a fiscalização do arquivo passa a ser compartilhada.' }
   ];
 
-  rpg.sampleSeedVersion = 4;
+  rpg.sampleSeedVersion = 5;
   rpg.description = 'Campanha pronta para jogar: cinco sessões com cenas e consequências, elenco com retratos e fichas D&D 5e, mapa, grimório, genealogia, cronologia e cenário detalhado.';
   rpg.planner = { genres: ['Fantasia sombria', 'Mistério', 'Horror gótico'], plannedChapters: [
     { id: 'rpg-plan-1', title: 'A ponte e o contrato', plan: 'Apresentar a vila, os sintomas da névoa e o contrato de Klaus. Terminar com a primeira aparição de um morto que conhece um PJ.' },
@@ -156,6 +165,15 @@ function completeSampleTemplates(book, rpg) {
     geografia: 'Valdória ocupa uma bacia cercada de pântanos. Taverna da Ponte a oeste; Solar Von Klaus ao norte; Pântano dos Sussurros a leste; cripta sob a colina inundada.',
     topicEntries: Object.fromEntries(['politica','leis','bioma','clima','economia','religiao','geografia'].map((key, i) => [key, [{ id: `rpg-wb-${key}`, title: ['Casa Von Klaus','Toque de recolher','Pântano dos Sussurros','Chuva cinzenta','Moeda de ferro','Panteão Esquecido','Cripta do Lago'][i], description: rpg.world[key] }]]))
   };
+  rpg.world.locations = [
+    {
+      id: 'rpg-loc-valdoria',
+      name: 'Baronato de Valdória',
+      type: 'Baronato & Pântanos',
+      description: 'Terras sombrias sob o jugo do Barão Von Klaus, cercadas pelo Pântano dos Sussurros e ruínas lacradas.',
+      topicEntries: rpg.world.topicEntries
+    }
+  ];
   rpg.moodboard = [
     { id: 'rpg-mood-1', title: 'Pântano sob a névoa', url: 'https://images.unsplash.com/photo-1758174108757-fc3e7c85878e?w=1000&q=85', notes: 'Água escura, árvores retorcidas e névoa sobre o Pântano dos Sussurros.', x: -180, y: -120, width: 280, height: 340 },
     { id: 'rpg-mood-2', title: 'Passagem da cripta', url: 'https://images.unsplash.com/photo-1648833727869-c69b30e2316c?w=1000&q=85', notes: 'Corredor de pedra estreito, úmido e iluminado ao longe.', x: 150, y: -50, width: 280, height: 340 },

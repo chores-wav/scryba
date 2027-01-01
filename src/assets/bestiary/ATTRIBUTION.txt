@@ -1,0 +1,5 @@
+This product includes material from the System Reference Document 5.2.1 (SRD 5.2.1) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Creature data is based on the 2024 SRD database maintained by 5e-bits and served through the D&D 5e SRD API (https://www.dnd5eapi.co/). Brazilian Portuguese text is community-translated; fields unavailable in translation fall back to the source data.
+
+No third-party monster artwork is bundled. The card illustrations are original interface graphics.

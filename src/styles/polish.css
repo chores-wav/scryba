@@ -1,0 +1,125 @@
+/* Acabamento visual transversal. Mantém paletas de tema e ícones existentes. */
+:root {
+  --ui-control-height: 40px;
+  --ui-card-radius: var(--radius-md);
+  --ui-card-shadow: 0 8px 24px color-mix(in srgb, var(--bg-app) 76%, transparent);
+  --ui-focus-ring: color-mix(in srgb, var(--accent-brand) 34%, transparent);
+}
+
+body { text-rendering: optimizeLegibility; }
+
+:where(button, input, select, textarea, [role="button"], a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, input, select, textarea, [role="button"], a):focus-visible {
+  outline: 2px solid var(--accent-brand-light, var(--accent-brand));
+  outline-offset: 2px;
+}
+
+:where(.btn, .scryba-btn-action, .form-input, .form-select, .form-textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select, textarea) {
+  min-height: var(--ui-control-height);
+  border-radius: var(--radius-md);
+}
+
+:where(.btn, .scryba-btn-action, .icon-button, .btn-icon, .act-action,
+  .btn-chapter-action, .char-menu-item) {
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease, transform 160ms ease;
+}
+
+:where(.btn, .scryba-btn-action, .icon-button, .btn-icon, .act-action,
+  .btn-chapter-action):active:not(:disabled) { transform: translateY(1px); }
+
+:where(.form-input, .form-select, .form-textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select, textarea) {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+:where(.form-input, .form-select, .form-textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select, textarea):focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--ui-focus-ring);
+}
+
+:where(.card, .modal-card, .world-topic-card, .chapter-item, .note-item-card,
+  .family-person-card, .family-tree-gallery-card, .timeline-event-card,
+  .scryba-recent-card, .gm-card, .gm-person-card, .gm-scene-pane,
+  .spell-card, .be-card, .gallery-card, .book-card, .library-book-card) {
+  border-radius: var(--ui-card-radius);
+  box-shadow: var(--ui-card-shadow);
+}
+
+:where(.chapter-item, .note-item-card, .world-topic-card, .family-person-card,
+  .family-tree-gallery-card, .timeline-event-card, .scryba-recent-card,
+  .gm-card, .gm-person-card, .gm-scene-pane, .spell-card, .be-card,
+  .gallery-card, .book-card, .library-book-card) {
+  border-color: color-mix(in srgb, var(--border-subtle) 78%, var(--accent-brand));
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+:where(.chapter-item, .note-item-card, .world-topic-card, .family-person-card,
+  .timeline-event-card, .scryba-recent-card, .gm-card, .gm-person-card,
+  .gm-scene-pane, .spell-card, .be-card, .gallery-card, .book-card,
+  .library-book-card):hover {
+  border-color: color-mix(in srgb, var(--border-focus) 72%, var(--accent-brand));
+}
+
+:where(.app-header, .chapters-header, .notes-header, .world-nav-subtabs,
+  .gm-header, .gm-content-heading) {
+  border-color: var(--border-subtle);
+}
+
+:where(.section-title, .view-title, .module-title, .gm-content-heading h1,
+  .gm-content-heading h2) { text-wrap: balance; }
+
+:where(button, a, summary, [role="button"], .workspace-tab, .nav-item,
+  .gm-menu button, .chapter-item, .note-item-card, .world-topic-card,
+  .family-person-card, .timeline-event-card, .scryba-recent-card,
+  .gm-scene-list-item, .gm-scene-visibility-card, .gallery-card,
+  .book-card, .library-book-card) {
+  transition: color 170ms ease, background-color 170ms ease, border-color 170ms ease,
+    box-shadow 170ms ease, opacity 170ms ease, transform 170ms ease;
+}
+
+.workspace-tab { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, flex-basis 180ms ease; }
+.modal-card { transition: opacity 180ms ease, transform 180ms cubic-bezier(.2,.75,.25,1); }
+.view-section.active { animation-duration: 180ms; animation-timing-function: cubic-bezier(.2,.75,.25,1); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(.chapter-item, .note-item-card, .world-topic-card, .family-person-card,
+    .timeline-event-card, .scryba-recent-card, .gm-scene-list-item,
+    .gm-scene-visibility-card, .gallery-card, .book-card, .library-book-card):hover {
+    transform: translateY(-1px);
+  }
+}
+
+::selection { background: color-mix(in srgb, var(--accent-brand) 36%, transparent); color: var(--text-main); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Liquid-glass surfaces for dialogs, popovers and floating menus. */
+:is(dialog, [role="dialog"], [role="menu"], .modal-card, .workspace-split-popover,
+  .char-context-menu, .char-card-context-menu, .editor-export-menu,
+  .canvas-connection-popover, .spell-control-panel, .sheet-help-tooltip,
+  .gallery-add-dialog, .gallery-preview-dialog, .character-advancement-dialog,
+  .npc-generator-dialog, .gm-transmit-dialog, .gm-relation-dialog) {
+  border-color: color-mix(in srgb, var(--accent-brand-light) 18%, var(--border-subtle)) !important;
+  background: linear-gradient(135deg, #ffffff14, transparent 44%),
+    linear-gradient(145deg, color-mix(in srgb, var(--bg-card) 68%, transparent), color-mix(in srgb, var(--bg-card) 56%, transparent)) !important;
+  box-shadow: 0 22px 64px #0009, inset 0 1px 0 #ffffff24, inset 1px 0 0 #ffffff0c !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+}
+
+dialog::backdrop { background: #05070bb8; -webkit-backdrop-filter: blur(9px) saturate(125%); backdrop-filter: blur(9px) saturate(125%); }
+.modal-overlay { background: #05070bb8; -webkit-backdrop-filter: blur(9px) saturate(125%); backdrop-filter: blur(9px) saturate(125%); }

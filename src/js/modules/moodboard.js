@@ -84,7 +84,7 @@ class MoodboardModule {
     });
 
     this.btnBrowseLocal?.addEventListener('click', async () => {
-      const result = await window.nativeAPI?.selectImage?.();
+      const result = await window.scrybaPlatform?.selectImage?.();
       if (result?.success && result.filePath) this.inputUrl.value = result.fileUrl || result.filePath;
     });
     this.form?.addEventListener('submit', event => {
@@ -669,7 +669,7 @@ class MoodboardModule {
 
   getDroppedImageUrl(file) {
     try {
-      if (window.nativeAPI?.getDroppedFileUrl) return Promise.resolve(window.nativeAPI.getDroppedFileUrl(file));
+      if (window.scrybaPlatform?.getDroppedFileUrl) return Promise.resolve(window.scrybaPlatform.getDroppedFileUrl(file));
     } catch (error) {
       console.warn('Falha ao acessar caminho da imagem; usando uma cópia incorporada.', error);
     }

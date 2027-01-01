@@ -548,26 +548,6 @@
   color: #fca5a5;
 }
 
-@media (max-width: 700px) {
-  .canvas-toolbar {
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    flex-wrap: wrap;
-  }
 
-  .canvas-toolbar #btn-add-node {
-    flex: 1;
-  }
 
-  .canvas-hint {
-    right: 10px;
-    bottom: 10px;
-    font-size: 0.65rem;
-  }
-
-  .node-card-actions {
-    opacity: 1;
-  }
-
-}
+.canvas-attach-dialog{width:min(620px,92vw);max-width:620px;max-height:min(82vh,760px);padding:0;border:1px solid var(--border-subtle,#2b3944);border-radius:18px;background:var(--bg-card,#111820);color:var(--text-main,#f2f4f6);box-shadow:0 24px 80px #0009}.canvas-attach-dialog::backdrop{background:#030609b8;backdrop-filter:blur(5px)}.canvas-attach-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px 12px;border-bottom:1px solid var(--border-subtle,#2b3944)}.canvas-attach-dialog>header span,.canvas-attach-results>button>span{color:var(--accent-brand,#e2d15e);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.canvas-attach-dialog h2{margin:5px 0}.canvas-attach-dialog>p{margin:14px 20px;color:var(--text-muted,#a6b0b8);line-height:1.5}.canvas-attach-dialog input[type=search]{display:block;width:calc(100% - 40px);min-height:44px;margin:0 20px 12px;padding:10px 12px;border:1px solid var(--border-subtle,#2b3944);border-radius:10px;background:var(--bg-main,#080b0e);color:var(--text-main,#f2f4f6)}.canvas-attach-results{display:grid;gap:7px;max-height:48vh;overflow:auto;padding:0 20px 20px}.canvas-attach-results>button{display:grid;gap:4px;width:100%;padding:11px 13px;border:1px solid var(--border-subtle,#2b3944);border-radius:11px;background:var(--bg-main,#080b0e);color:var(--text-main,#f2f4f6);text-align:left}.canvas-attach-results>button:hover,.canvas-attach-results>button:focus-visible{border-color:var(--accent-brand,#e2d15e);background:var(--bg-card-hover,#19232c)}.canvas-attach-results>button[hidden]{display:none}.canvas-attach-results>button small{display:-webkit-box;overflow:hidden;color:var(--text-muted,#a6b0b8);line-height:1.4;-webkit-line-clamp:2;-webkit-box-orient:vertical}.node-source-badge{padding:2px 7px;border:1px solid color-mix(in srgb,var(--accent-brand,#e2d15e) 55%,var(--border-subtle,#2b3944));border-radius:99px;color:var(--accent-brand,#e2d15e);font-size:9px;font-weight:700}

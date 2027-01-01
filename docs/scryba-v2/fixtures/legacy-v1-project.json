@@ -1,0 +1,7 @@
+{
+  "id": "legacy-v1-fixture",
+  "title": "Fixture legada fictícia",
+  "type": "book",
+  "chapters": [{ "id": "chapter-v1", "title": "Capítulo antigo", "content": "<p>Texto preservado.</p>" }],
+  "mobileData": { "schemaVersion": 1, "unknownLegacyField": { "retain": true } }
+}

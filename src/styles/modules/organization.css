@@ -455,15 +455,4 @@
 .family-avatar-controls .btn { padding: 6px 10px; font-size: 0.72rem; }
 .family-avatar-controls small { color: var(--text-faint); font-size: 0.66rem; }
 
-@media (max-width: 760px) {
-  .family-tree-view,
-  .timeline-view { padding: 20px 16px; }
-  .organization-header { align-items: flex-start; flex-direction: column; }
-  .family-tree-hint { display: none; }
-  .family-generation-list { justify-content: flex-start; }
-  .organization-empty { min-width: calc(100vw - 72px); }
-  .organization-form-grid { grid-template-columns: 1fr; }
-  .organization-form-wide { grid-column: auto; }
-  .family-tree-gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; padding-top: 18px; }
-  .family-tree-gallery-card { min-height: 270px; }
-}
+

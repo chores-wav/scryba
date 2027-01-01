@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/manifest.schema.json",
+  "title": "Scryba v2 manifest",
+  "type": "object",
+  "required": ["format", "formatVersion", "packageKind", "createdAt", "source", "project", "compatibility", "inventory", "payloads", "resources", "sync", "completeness", "canonicalState"],
+  "properties": {
+    "format": { "const": "scryba" },
+    "formatVersion": { "const": 2 },
+    "packageKind": { "enum": ["full", "changeset"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "required": ["platform", "appVersion", "adapter"],
+      "properties": {
+        "platform": { "enum": ["desktop", "mobile"] },
+        "appVersion": { "type": "string", "minLength": 1 },
+        "adapter": {
+          "type": "object",
+          "required": ["id", "version"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": true
+        },
+        "deviceId": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "project": {
+      "type": "object",
+      "required": ["syncId", "title", "type", "identityPath"],
+      "properties": {
+        "syncId": { "type": "string", "format": "uuid" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "minLength": 1 },
+        "identityPath": { "const": "project/identity.json" }
+      },
+      "additionalProperties": true
+    },
+    "compatibility": {
+      "type": "object",
+      "required": ["minimumReaderVersion", "requiredFeatures", "unknownFieldsPolicy"],
+      "properties": {
+        "minimumReaderVersion": { "type": "integer", "minimum": 2 },
+        "requiredFeatures": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "unknownFieldsPolicy": { "const": "preserve" }
+      },
+      "additionalProperties": true
+    },
+    "inventory": {
+      "type": "object",
+      "required": ["path", "sha256", "size"],
+      "properties": {
+        "path": { "const": "inventory.json" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "size": { "type": "integer", "minimum": 2, "maximum": 8388608 }
+      },
+      "additionalProperties": false
+    },
+    "completeness": {
+      "type": "object",
+      "required": ["status", "omissions", "userConfirmed"],
+      "properties": {
+        "status": { "enum": ["complete", "incomplete"] },
+        "userConfirmed": { "type": "boolean" },
+        "omissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["itemId", "reason"],
+            "properties": {
+              "itemId": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 },
+              "expectedSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "complete" } }, "required": ["status"] },
+          "then": { "properties": { "omissions": { "maxItems": 0 }, "userConfirmed": { "const": false } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "incomplete" } }, "required": ["status"] },
+          "then": { "properties": { "omissions": { "minItems": 1 }, "userConfirmed": { "const": true } } }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "canonicalState": {
+      "type": "object",
+      "required": ["algorithm", "stateHash"],
+      "properties": {
+        "algorithm": { "const": "RFC8785-SHA256" },
+        "stateHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "statePath": { "$ref": "https://scryba.invalid/schemas/v2/package-path.schema.json" }
+      },
+      "additionalProperties": false
+    },
+    "payloads": {
+      "type": "array",
+      "items": { "$ref": "https://scryba.invalid/schemas/v2/package-path.schema.json" },
+      "uniqueItems": true,
+      "maxItems": 9998
+    },
+    "resources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "https://scryba.invalid/schemas/v2/asset-reference.schema.json" },
+      "maxItems": 100000
+    },
+    "sync": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["basePath", "changesetPath"],
+          "properties": {
+            "basePath": { "const": "sync/base.json" },
+            "changesetPath": { "const": "sync/changeset.json" },
+            "tombstonesPath": { "const": "sync/tombstones.json" },
+            "conflictsPath": { "const": "sync/conflicts.json" }
+          },
+          "additionalProperties": true
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "packageKind": { "const": "changeset" } }, "required": ["packageKind"] },
+      "then": {
+        "properties": {
+          "sync": { "type": "object" },
+          "completeness": { "properties": { "status": { "const": "complete" } } },
+          "payloads": {
+            "allOf": [
+              { "contains": { "const": "project/identity.json" } },
+              { "contains": { "const": "sync/base.json" } },
+              { "contains": { "const": "sync/changeset.json" } }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "packageKind": { "const": "full" } }, "required": ["packageKind"] },
+      "then": {
+        "required": ["canonicalState"],
+        "properties": {
+          "canonicalState": { "required": ["statePath"], "properties": { "statePath": { "const": "sync/canonical-state.json" } } },
+          "payloads": {
+            "allOf": [
+              { "contains": { "const": "project/portable.json" } },
+              { "contains": { "const": "project/identity.json" } },
+              { "contains": { "const": "project/asset-references.json" } },
+              { "contains": { "const": "opaque/index.json" } },
+              { "contains": { "const": "sync/canonical-state.json" } }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "packageKind": { "const": "full" },
+          "source": { "properties": { "platform": { "const": "desktop" } }, "required": ["platform"] }
+        },
+        "required": ["packageKind", "source"]
+      },
+      "then": { "properties": { "payloads": { "contains": { "const": "platforms/desktop/snapshot.json" } } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "packageKind": { "const": "full" },
+          "source": { "properties": { "platform": { "const": "mobile" } }, "required": ["platform"] }
+        },
+        "required": ["packageKind", "source"]
+      },
+      "then": { "properties": { "payloads": { "contains": { "const": "platforms/mobile/snapshot.json" } } } }
+    }
+  ],
+  "additionalProperties": true
+}

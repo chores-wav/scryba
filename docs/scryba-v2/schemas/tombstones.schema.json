@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/tombstones.schema.json",
+  "title": "Scryba v2 tombstone collection",
+  "type": "object",
+  "required": ["schemaVersion", "syncId", "baseId", "tombstones"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "syncId": { "type": "string", "format": "uuid" },
+    "baseId": { "type": "string", "format": "uuid" },
+    "tombstones": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["tombstoneId", "target", "baseId", "operationId", "actorDeviceId", "sequence", "causalContext", "acknowledgements"],
+        "properties": {
+          "tombstoneId": { "type": "string", "format": "uuid" },
+          "target": {
+            "type": "object",
+            "required": ["entityType", "entityId"],
+            "properties": {
+              "entityType": { "type": "string", "minLength": 1 },
+              "entityId": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": true
+          },
+          "baseId": { "type": "string", "format": "uuid" },
+          "operationId": { "type": "string", "format": "uuid" },
+          "actorDeviceId": { "type": "string", "minLength": 1 },
+          "sequence": { "type": "integer", "minimum": 1 },
+          "causalContext": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+          "acknowledgements": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "required": ["deviceId", "participantGeneration", "baseId", "sequence"],
+              "properties": {
+                "deviceId": { "type": "string", "minLength": 1 },
+                "participantGeneration": { "type": "integer", "minimum": 1 },
+                "baseId": { "type": "string", "format": "uuid" },
+                "sequence": { "type": "integer", "minimum": 1 }
+              },
+              "additionalProperties": false
+            }
+          },
+          "deletedAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

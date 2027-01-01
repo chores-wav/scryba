@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/inventory.schema.json",
+  "title": "Scryba v2 inventory",
+  "type": "object",
+  "required": ["schemaVersion", "totalSize", "files"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "totalSize": { "type": "integer", "minimum": 0, "maximum": 524288000 },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9998,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["path", "size", "sha256", "mediaType", "role"],
+        "properties": {
+          "path": { "$ref": "https://scryba.invalid/schemas/v2/package-path.schema.json" },
+          "size": { "type": "integer", "minimum": 0, "maximum": 262144000 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "mediaType": { "type": "string", "minLength": 1 },
+          "role": { "enum": ["portable-project", "project-identity", "asset-references", "platform-snapshot", "tool-data", "asset", "opaque-index", "opaque-payload", "canonical-state", "history", "sync-base", "changeset", "applied-operations", "tombstones", "conflicts", "extension"] },
+          "contentId": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

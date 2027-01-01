@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "platform": "desktop",
+  "localProjectId": "fixture-desktop-01",
+  "snapshotVersion": "desktop-project-json-v1",
+  "payload": {
+    "id": "fixture-desktop-01",
+    "customDesktopModule": { "settings": ["opaque", "desktop-only"] },
+    "unknownField": { "mustSurvive": true }
+  }
+}

@@ -410,7 +410,7 @@ class EditorModule {
 
   getDroppedImageUrl(file) {
     try {
-      if (window.nativeAPI?.getDroppedFileUrl) return Promise.resolve(window.nativeAPI.getDroppedFileUrl(file));
+      if (window.scrybaPlatform?.getDroppedFileUrl) return Promise.resolve(window.scrybaPlatform.getDroppedFileUrl(file));
     } catch (error) {
       console.warn('Falha ao acessar caminho da imagem; usando uma cópia incorporada.', error);
     }
@@ -476,8 +476,9 @@ class EditorModule {
     const proj = window.appState.getActiveProject();
     if (!proj) return;
 
+    this.updateWritingTerminology(proj);
     if (!proj.chapters || proj.chapters.length === 0) {
-      proj.chapters = [{ id: 'ch-1', title: 'Capítulo 1', content: '<p></p>', wordCount: 0, status: 'draft' }];
+      proj.chapters = [{ id: 'ch-1', title: proj.type === 'rpg' ? 'Sess\u00e3o 1' : 'Cap\u00edtulo 1', content: '<p></p>', wordCount: 0, status: 'draft' }];
     }
 
     const projectChanged = this.loadedProjectId !== proj.id;
@@ -493,11 +494,24 @@ class EditorModule {
     if (projectChanged || contentChanged || titleChanged) this.loadCurrentChapter();
   }
 
+  updateWritingTerminology(project) {
+    const isRpg = project.type === 'rpg';
+    const unit = isRpg ? 'sess\u00e3o' : 'cap\u00edtulo';
+    const heading = document.querySelector('.chapters-header h3');
+    if (heading) heading.textContent = isRpg ? 'Sess\u00f5es' : 'Cap\u00edtulos';
+    if (this.btnNewChapter) { this.btnNewChapter.textContent = isRpg ? '+ Nova Sess\u00e3o' : '+ Novo Cap\u00edtulo'; this.btnNewChapter.title = isRpg ? 'Adicionar nova sess\u00e3o' : 'Adicionar novo cap\u00edtulo'; }
+    if (this.inputTitle) this.inputTitle.placeholder = isRpg ? 'T\u00edtulo da sess\u00e3o...' : 'T\u00edtulo do Cap\u00edtulo...';
+    if (this.contentEditable) this.contentEditable.dataset.placeholder = isRpg ? 'Comece a redigir sua sess\u00e3o...' : 'Comece a redigir seu cap\u00edtulo...';
+    if (this.btnExportChapter?.firstChild?.nodeType === Node.TEXT_NODE) this.btnExportChapter.firstChild.nodeValue = `Exportar ${unit} `;
+    document.querySelectorAll('[data-export-target=chapter]').forEach(button => { button.textContent = `${unit[0].toUpperCase()}${unit.slice(1)} (${button.dataset.exportFormat === 'word' ? '.docx' : '.pdf'})`; });
+  }
+
   // Renderiza a lista lateral com Drag & Drop, Status e Ações
   renderChaptersList() {
     const proj = window.appState.getActiveProject();
     if (!proj || !this.chapterListEl) return;
 
+    const unit = proj.type === 'rpg' ? 'sess\u00e3o' : 'cap\u00edtulo';
     this.chapterListEl.innerHTML = proj.chapters.map((ch, index) => {
       const isActive = ch.id === this.activeChapterId;
       const count = ch.wordCount || 0;
@@ -525,8 +539,8 @@ class EditorModule {
               <span>#${index + 1} ${escapeHtml(ch.title || 'Sem título')}</span>
             </div>
             <div class="chapter-actions">
-              <button type="button" class="btn-chapter-action btn-rename-ch" data-id="${ch.id}" title="Renomear capítulo" aria-label="Renomear capítulo">${iconSvg('edit')}</button>
-              <button type="button" class="btn-chapter-action delete btn-delete-ch" data-id="${ch.id}" title="Excluir capítulo" aria-label="Excluir capítulo">${iconSvg('trash')}</button>
+              <button type="button" class="btn-chapter-action btn-rename-ch" data-id="${ch.id}" title="Renomear ${unit}" aria-label="Renomear ${unit}">${iconSvg('edit')}</button>
+              <button type="button" class="btn-chapter-action delete btn-delete-ch" data-id="${ch.id}" title="Excluir ${unit}" aria-label="Excluir ${unit}">${iconSvg('trash')}</button>
             </div>
           </div>
 
@@ -650,7 +664,7 @@ class EditorModule {
     const ch = proj.chapters.find(c => c.id === chId);
     if (!ch) return;
 
-    const newTitle = prompt('Novo título do capítulo:', ch.title);
+    const newTitle = prompt(`Novo t\u00edtulo da ${proj.type === 'rpg' ? 'sess\u00e3o' : 'cap\u00edtulo'}:`, ch.title);
     if (newTitle && newTitle.trim()) {
       ch.title = newTitle.trim();
       if (ch.id === this.activeChapterId && this.inputTitle) {
@@ -664,12 +678,12 @@ class EditorModule {
   handleDeleteChapter(chId) {
     const proj = window.appState.getActiveProject();
     if (!proj || proj.chapters.length <= 1) {
-      alert('Você precisa ter pelo menos um capítulo no projeto.');
+      alert(`Voc\u00ea precisa ter pelo menos uma ${proj?.type === 'rpg' ? 'sess\u00e3o' : 'cap\u00edtulo'} no projeto.`);
       return;
     }
 
     const ch = proj.chapters.find(c => c.id === chId);
-    const title = ch ? ch.title : 'este capítulo';
+    const title = ch ? ch.title : (proj.type === 'rpg' ? 'esta sess\u00e3o' : 'este cap\u00edtulo');
 
     if (confirm(`Deseja excluir "${title}"?`)) {
       proj.chapters = proj.chapters.filter(c => c.id !== chId);
@@ -719,7 +733,7 @@ class EditorModule {
 
   async openSaveHistory() {
     const project = window.appState.getActiveProject();
-    if (!project?.folderPath || !window.nativeAPI?.listProjectVersions) {
+    if (!project?.folderPath || !window.scrybaPlatform?.listProjectVersions) {
       window.alert('O histórico de versões fica disponível para projetos salvos na pasta do Scryba.');
       return;
     }
@@ -727,7 +741,7 @@ class EditorModule {
     this.saveHistoryModal?.setAttribute('aria-hidden', 'false');
     if (this.saveHistoryList) this.saveHistoryList.innerHTML = '<p class="save-history-message">Carregando versões…</p>';
     try {
-      const result = await window.nativeAPI.listProjectVersions(project.folderPath);
+      const result = await window.scrybaPlatform.listProjectVersions(project.folderPath);
       if (!result?.success) throw new Error(result?.error || 'Não foi possível carregar o histórico.');
       if (!result.versions?.length) {
         this.saveHistoryList.innerHTML = '<p class="save-history-message">Ainda não há versões anteriores. O histórico começa a ser criado conforme você salva alterações.</p>';
@@ -749,10 +763,10 @@ class EditorModule {
 
   async restoreSaveVersion(fileName) {
     const project = window.appState.getActiveProject();
-    if (!project?.folderPath || !window.nativeAPI?.restoreProjectVersion) return;
+    if (!project?.folderPath || !window.scrybaPlatform?.restoreProjectVersion) return;
     if (!window.confirm('Restaurar esta versão? O estado atual será guardado no histórico antes da recuperação.')) return;
     try {
-      const result = await window.nativeAPI.restoreProjectVersion({ folderPath: project.folderPath, fileName });
+      const result = await window.scrybaPlatform.restoreProjectVersion({ folderPath: project.folderPath, fileName });
       if (!result?.success) throw new Error(result?.error || 'Não foi possível restaurar esta versão.');
       const projectIndex = window.appState.projects.findIndex(item => item.id === project.id);
       const restoredProject = { ...result.projectData, folderPath: project.folderPath };
@@ -773,7 +787,7 @@ class EditorModule {
     const newIndex = proj.chapters.length + 1;
     const newChapter = {
       id: 'ch-' + Date.now(),
-      title: `Capítulo ${newIndex}`,
+      title: `${proj.type === 'rpg' ? 'Sess\u00e3o' : 'Cap\u00edtulo'} ${newIndex}`,
       content: '<p></p>',
       wordCount: 0,
       status: 'draft'
@@ -815,12 +829,12 @@ class EditorModule {
     const html = this.buildExportHtml(title, content, { ...settings, hideFirstPage: isBook });
     if (format === 'word') {
       const model = this.buildDocxModel(content, settings);
-      if (!window.nativeAPI?.exportWord) {
+      if (!window.scrybaPlatform?.exportWord) {
         alert('A exportação Word .docx está disponível na versão desktop do Scryba.');
         return;
       }
       try {
-        const result = await window.nativeAPI.exportWord({
+        const result = await window.scrybaPlatform.exportWord({
           title, fileName: `${fileBase}.docx`, blocks: model,
           settings: this.toDocxSettings(settings, isBook)
         });
@@ -831,12 +845,12 @@ class EditorModule {
       return;
     }
     if (format === 'pdf') {
-      if (!window.nativeAPI?.exportPdf) {
+      if (!window.scrybaPlatform?.exportPdf) {
         alert('A exportação em PDF está disponível na versão desktop do Scryba.');
         return;
       }
       try {
-        const result = await window.nativeAPI.exportPdf({ html, fileName: `${fileBase}.pdf` });
+        const result = await window.scrybaPlatform.exportPdf({ html, fileName: `${fileBase}.pdf` });
         if (!result?.success && !result?.canceled) alert(`Não foi possível exportar o PDF: ${result?.error || 'erro desconhecido'}`);
       } catch (error) {
         alert(`Não foi possível exportar o PDF: ${error.message}`);

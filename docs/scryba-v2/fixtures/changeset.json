@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "changesetId": "b33ec75f-2671-41c8-ad4c-9e8a973492fd",
+  "syncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+  "baseId": "9d3c9dd4-66c0-47e8-8680-94c7aac1ffdf",
+  "baseHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "resultBaseId": "5f07ca46-75c4-4f3a-ad2e-2b18a958e0ae",
+  "resultStateHash": "9999999999999999999999999999999999999999999999999999999999999999",
+  "actorDeviceId": "mobile-fixture",
+  "sequence": 4,
+  "operations": [
+    {
+      "operationId": "870e714b-3cae-41a6-a326-ade93595f4c3",
+      "action": "upsert",
+      "target": { "entityType": "chapter", "entityId": "chapter-1" },
+      "actorDeviceId": "mobile-fixture",
+      "sequence": 3,
+      "causalContext": { "mobile-fixture": 2, "desktop-fixture": 2 },
+      "dependsOn": [],
+      "precondition": { "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+      "afterHash": "9875105198a6580ba8df257afc2ac291df26d6f46f54ce2fe5738da3f5940530",
+      "payloadPath": "sync/changes/870e714b-3cae-41a6-a326-ade93595f4c3.json"
+    },
+    {
+      "operationId": "2f7d8c86-65a0-4b27-9c2a-a5a331022706",
+      "action": "upsert",
+      "target": { "entityType": "chapter", "entityId": "chapter-1" },
+      "actorDeviceId": "desktop-fixture",
+      "sequence": 3,
+      "causalContext": { "mobile-fixture": 2, "desktop-fixture": 2 },
+      "dependsOn": [],
+      "precondition": { "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+      "afterHash": "0930c5e4935903466a67c7b53e1e9777bbb1bfca7c38283e93a975c6f2c191a8",
+      "payloadPath": "sync/changes/2f7d8c86-65a0-4b27-9c2a-a5a331022706.json"
+    },
+    {
+      "operationId": "0a9c781b-a3b6-44d1-bf66-490a3e3a9d8c",
+      "action": "delete",
+      "target": { "entityType": "note", "entityId": "note-old" },
+      "actorDeviceId": "mobile-fixture",
+      "sequence": 4,
+      "causalContext": { "mobile-fixture": 3, "desktop-fixture": 2 },
+      "dependsOn": [],
+      "precondition": { "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+      "tombstoneId": "c0c6c5e1-aa9a-47b6-a91b-7456f591bef8"
+    }
+  ]
+}

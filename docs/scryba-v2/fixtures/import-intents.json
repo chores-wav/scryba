@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "intents": [
+    {
+      "mode": "link",
+      "sourceSyncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+      "resultSyncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+      "entityIdentityPolicy": "preserve",
+      "requiresResync": true
+    },
+    {
+      "mode": "restore-backup",
+      "sourceSyncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+      "resultSyncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+      "entityIdentityPolicy": "preserve",
+      "requiresResync": true
+    },
+    {
+      "mode": "independent-copy",
+      "sourceSyncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+      "resultSyncId": "c0c6c5e1-aa9a-47b6-a91b-7456f591bef8",
+      "entityIdentityPolicy": "regenerate",
+      "requiresResync": false
+    }
+  ]
+}

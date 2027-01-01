@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/platform-snapshot.schema.json",
+  "title": "Scryba v2 platform-native snapshot envelope",
+  "type": "object",
+  "required": ["schemaVersion", "platform", "localProjectId", "payload"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "platform": { "enum": ["desktop", "mobile"] },
+    "localProjectId": { "type": "string", "minLength": 1 },
+    "snapshotVersion": { "type": "string", "minLength": 1 },
+    "payload": {},
+    "assetReferences": {
+      "type": "array",
+      "items": { "$ref": "https://scryba.invalid/schemas/v2/asset-reference.schema.json" }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "syncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+  "payloads": [
+    {
+      "opaqueId": "aa9c781b-a3b6-44d1-bf66-490a3e3a9d8c",
+      "namespace": "scryba.platform.desktop.custom-module",
+      "kind": "unknown-module",
+      "status": "retained",
+      "origin": {
+        "platform": "desktop",
+        "adapterId": "desktop-v2",
+        "adapterVersion": "2.0.0",
+        "logicalLocation": "project/tools/custom-module",
+        "jsonPointer": "/data/customModule",
+        "moduleId": "custom-module"
+      },
+      "contentPath": "opaque/sha256/6d/6d229884c1268bb0ab32d8da315d0fe52f9147228bd830a37bc9fb28a954940d.bin",
+      "sha256": "6d229884c1268bb0ab32d8da315d0fe52f9147228bd830a37bc9fb28a954940d",
+      "size": 6,
+      "mediaType": "application/octet-stream",
+      "encoding": "raw-bytes",
+      "references": ["custom-module-thumbnail"],
+      "canonicalParticipation": "included"
+    },
+    {
+      "opaqueId": "bb9c781b-a3b6-44d1-bf66-490a3e3a9d8c",
+      "namespace": "scryba.platform.mobile.indexeddb",
+      "kind": "platform-data",
+      "status": "retained",
+      "origin": {
+        "platform": "mobile",
+        "adapterId": "mobile-v2",
+        "adapterVersion": "2.0.0",
+        "logicalLocation": "indexeddb/tools/unknown-tool",
+        "moduleId": "unknown-tool"
+      },
+      "contentPath": "opaque/sha256/d5/d524c1a0811da49592f841085cc0063eb62b3001252a94542795d1ca9824a941.bin",
+      "sha256": "d524c1a0811da49592f841085cc0063eb62b3001252a94542795d1ca9824a941",
+      "size": 6,
+      "mediaType": "application/octet-stream",
+      "encoding": "raw-bytes",
+      "references": ["unknown-tool-record"],
+      "canonicalParticipation": "device-local",
+      "deviceLocalReason": "Local IndexedDB primary key is device-specific."
+    }
+  ]
+}

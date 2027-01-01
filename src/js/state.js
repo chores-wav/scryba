@@ -35,6 +35,8 @@ class StateManager {
     this.activeProject = null;
     this.currentView = 'dashboard';
     this.listeners = [];
+    this.saveStatusListeners = [];
+    this.saveStatus = null;
     this.saveSequence = new Map();
 
     // Se houver projeto ativo previamente salvo, carrega
@@ -161,6 +163,7 @@ class StateManager {
       sampleSeedVersion: 2,
       title: 'A Maldição de Valdória',
       type: 'rpg',
+      systemId: 'dnd5e',
       folderPath: 'C:/RPG/Valdoria',
       description: 'Campanha de fantasia sombria e exploração de masmorras.',
       createdAt: new Date().toISOString(),
@@ -342,14 +345,14 @@ class StateManager {
 
   saveProjectsList() {
     localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(this.projects));
-    if (window.appStorageLocation && window.nativeAPI?.saveStorageIndex) {
+    if (window.appStorageLocation && window.scrybaPlatform?.saveStorageIndex) {
       const entries = this.projects.map(project => ({
         id: project.id,
         title: project.title,
         type: project.type,
         folderPath: project.folderPath || ''
       }));
-      window.nativeAPI.saveStorageIndex(window.appStorageLocation, entries).then(result => {
+      window.scrybaPlatform.saveStorageIndex(window.appStorageLocation, entries).then(result => {
         if (!result?.success) console.error('Não foi possível atualizar o índice de projetos:', result?.error);
       }).catch(error => console.error('Não foi possível atualizar o índice de projetos:', error));
     }
@@ -357,7 +360,7 @@ class StateManager {
   }
 
   async restoreProjectsFromDisk(projects) {
-    if (!Array.isArray(projects) || !projects.length) return;
+    if (!Array.isArray(projects)) return;
     projects.forEach(project => {
       const template = this.exampleTemplates?.get(project.id);
       if (template) this.mergeExampleTemplate(project, template);
@@ -366,11 +369,12 @@ class StateManager {
     const savedActiveId = localStorage.getItem(STORAGE_KEY_ACTIVE_ID);
     this.activeProject = this.projects.find(project => project.id === savedActiveId) || this.projects[0];
     if (this.activeProject) localStorage.setItem(STORAGE_KEY_ACTIVE_ID, this.activeProject.id);
+    else localStorage.removeItem(STORAGE_KEY_ACTIVE_ID);
     if (this.activeProject) this.setSaveStatus('saved', this.activeProject.lastSavedAt);
     this.saveProjectsList();
     for (const project of projects) {
-      if (!this.exampleTemplates?.has(project.id) || !project.folderPath || !window.nativeAPI?.saveProject) continue;
-      await window.nativeAPI.saveProject({ folderPath: project.folderPath, projectData: project });
+      if (!this.exampleTemplates?.has(project.id) || !project.folderPath || !window.scrybaPlatform?.saveProject) continue;
+      await window.scrybaPlatform.saveProject({ folderPath: project.folderPath, projectData: project });
     }
   }
 
@@ -401,6 +405,48 @@ class StateManager {
     }
   }
 
+  registerImportedProject(project) {
+    if (!project?.id || !project.folderPath) throw new Error('Os dados importados do projeto estão incompletos.');
+    const existingIndex = this.projects.findIndex(item => item.id === project.id);
+    if (existingIndex >= 0) this.projects.splice(existingIndex, 1, project);
+    else this.projects.unshift(project);
+    localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(this.projects));
+    this.setActiveProject(project.id);
+    this.notify();
+  }
+
+  async addSharedCharacter(projectId, incoming) {
+    const project = this.projects.find(item => item.id === projectId);
+    if (!project || project.type !== 'rpg') throw new Error('A campanha selecionada não está disponível.');
+    if (!incoming || incoming.systemId !== project.systemId) throw new Error('O sistema da ficha não corresponde ao sistema da campanha.');
+    if (!incoming.sheets || !incoming.sheets[incoming.systemId]) throw new Error('A ficha recebida está incompleta.');
+    const characters = Array.isArray(project.characters) ? project.characters : [];
+    const character = {
+      id: `char-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      type: 'rpg', subType: incoming.characterType === 'npc' ? 'npc' : 'pj',
+      name: String(incoming.name).trim(), role: String(incoming.role || ''),
+      summary: String(incoming.summary || ''), biography: String(incoming.biography || ''),
+      personality: String(incoming.personality || ''), appearance: String(incoming.appearance || ''),
+      notes: String(incoming.notes || ''), imageSrc: incoming.portrait || '',
+      systemId: incoming.systemId, sheets: { [incoming.systemId]: incoming.sheets[incoming.systemId] },
+      sheet: incoming.sheets[incoming.systemId], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    };
+    characters.push(character);
+    project.characters = characters;
+    project.updatedAt = character.updatedAt;
+    this.saveProjectsList();
+    if (project.folderPath && window.scrybaPlatform?.saveProject) {
+      const saved = await window.scrybaPlatform.saveProject({ folderPath: project.folderPath, projectData: project });
+      if (!saved?.success) {
+        project.characters = characters.filter(item => item.id !== character.id);
+        this.saveProjectsList();
+        throw new Error(saved?.error || 'Não foi possível salvar o personagem na campanha.');
+      }
+    }
+    this.notify();
+    return character;
+  }
+
   async renameProject(projectId, newTitle) {
     const project = this.projects.find(item => item.id === projectId);
     const title = String(newTitle || '').trim();
@@ -413,8 +459,8 @@ class StateManager {
     const previousPath = project.folderPath;
     project.title = title;
     project.updatedAt = new Date().toISOString();
-    if (window.appStorageLocation && window.nativeAPI?.renameProjectFolder) {
-      const result = await window.nativeAPI.renameProjectFolder({
+    if (window.appStorageLocation && window.scrybaPlatform?.renameProjectFolder) {
+      const result = await window.scrybaPlatform.renameProjectFolder({
         storagePath: window.appStorageLocation,
         oldFolderPath: previousPath,
         projectData: project
@@ -430,8 +476,8 @@ class StateManager {
     }
 
     this.saveProjectsList();
-    if (window.nativeAPI?.saveProject && project.folderPath) {
-      const saved = await window.nativeAPI.saveProject({ folderPath: project.folderPath, projectData: project });
+    if (window.scrybaPlatform?.saveProject && project.folderPath) {
+      const saved = await window.scrybaPlatform.saveProject({ folderPath: project.folderPath, projectData: project });
       if (!saved?.success) return { success: false, error: saved?.error || 'O nome mudou, mas não foi possível salvar os dados.' };
     }
     return { success: true };
@@ -453,14 +499,20 @@ class StateManager {
     project.description = description;
     project.updatedAt = new Date().toISOString();
     this.saveProjectsList();
-    if (window.nativeAPI?.saveProject && project.folderPath) {
-      const saved = await window.nativeAPI.saveProject({ folderPath: project.folderPath, projectData: project });
+    if (window.scrybaPlatform?.saveProject && project.folderPath) {
+      const saved = await window.scrybaPlatform.saveProject({ folderPath: project.folderPath, projectData: project });
       if (!saved?.success) return { success: false, error: saved?.error || 'Não foi possível salvar as alterações do projeto.' };
     }
     return { success: true };
   }
 
-  deleteProject(projectId) {
+  async deleteProject(projectId) {
+    const project = this.projects.find(item => item.id === projectId);
+    if (!project) return { success: false, error: 'Projeto não encontrado.' };
+    if (window.appStorageLocation && project.folderPath && window.scrybaPlatform?.deleteProjectFolder) {
+      const deleted = await window.scrybaPlatform.deleteProjectFolder({ folderPath: project.folderPath, projectId });
+      if (!deleted?.success) return { success: false, error: deleted?.error || 'Não foi possível excluir os arquivos do projeto.' };
+    }
     this.projects = this.projects.filter(p => p.id !== projectId);
     if (this.activeProject && this.activeProject.id === projectId) {
       this.activeProject = this.projects.length > 0 ? this.projects[0] : null;
@@ -471,15 +523,17 @@ class StateManager {
       }
     }
     this.saveProjectsList();
+    return { success: true };
   }
 
-  createProject({ title, type, description }) {
-    const projectId = 'proj-' + Date.now();
+  createProject({ title, type, description, systemId }) {
+    const projectId = `proj-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
     const newProject = {
       id: projectId,
       title: title.trim(),
       folderPath: window.appStorageLocation ? managedProjectFolder(window.appStorageLocation, title, projectId, this.projects) : '',
       type: type || 'book', // 'book' ou 'rpg'
+      ...(type === 'rpg' && systemId ? { systemId } : {}),
       description: description ? description.trim() : '',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -503,7 +557,8 @@ class StateManager {
         clima: '',
         economia: '',
         religiao: '',
-        geografia: ''
+        geografia: '',
+        locations: []
       },
       spells: [],
       moodboard: [],
@@ -539,8 +594,8 @@ class StateManager {
     this.setSaveStatus('saving');
 
     try {
-      const result = await Promise.resolve().then(() => window.nativeAPI?.saveProject && project.folderPath
-        ? window.nativeAPI.saveProject({ folderPath: project.folderPath, projectData: project })
+      const result = await Promise.resolve().then(() => window.scrybaPlatform?.saveProject && project.folderPath
+        ? window.scrybaPlatform.saveProject({ folderPath: project.folderPath, projectData: project })
         : { success: true, savedAt: new Date().toISOString(), localOnly: true });
       if (this.saveSequence.get(project.id) !== sequence) return { success: true, stale: true };
       if (!result?.success) throw new Error(result?.error || 'Não foi possível salvar o projeto.');
@@ -557,27 +612,13 @@ class StateManager {
     }
   }
   setSaveStatus(status, savedAt, localOnly = false, error = '') {
-    const element = document.getElementById('editor-save-status');
-    if (!element) return;
-    element.classList.remove('is-saving', 'is-saved', 'is-pending', 'has-error');
-    element.classList.add(status === 'error' ? 'has-error' : `is-${status}`);
-    if (status === 'saving') {
-      element.textContent = 'Salvando…';
-      element.title = 'Gravando as alterações no disco';
-    } else if (status === 'pending') {
-      element.textContent = 'Alterações pendentes…';
-      element.title = 'As alterações serão salvas em instantes';
-    } else if (status === 'error') {
-      element.textContent = 'Falha ao salvar';
-      element.title = error || 'Não foi possível gravar as alterações';
-    } else if (savedAt) {
-      const formatted = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(savedAt));
-      element.textContent = `Salvo (${formatted})`;
-      element.title = `${localOnly ? 'Salvo neste dispositivo' : 'Salvo no disco'} em ${formatted}`;
-    } else {
-      element.textContent = 'Ainda não salvo';
-      element.title = 'Este projeto ainda não tem um salvamento confirmado';
-    }
+    this.saveStatus = { status, savedAt, localOnly, error };
+    this.saveStatusListeners.forEach(callback => callback(this.saveStatus));
+  }
+
+  subscribeSaveStatus(callback) {
+    this.saveStatusListeners.push(callback);
+    if (this.saveStatus) callback(this.saveStatus);
   }
 
   subscribe(callback) {
@@ -590,4 +631,3 @@ class StateManager {
 }
 
 window.appState = new StateManager();
-

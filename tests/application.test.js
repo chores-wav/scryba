@@ -59,6 +59,7 @@ test('cria projeto com estrutura inicial e alterna o projeto ativo', () => {
   const state = window.appState;
   const project = state.createProject({ title: '  Campanha Nova  ', type: 'rpg', description: '  Mesa de teste  ' });
 
+  assert.match(project.id, /^proj-/);
   assert.equal(project.title, 'Campanha Nova');
   assert.equal(project.description, 'Mesa de teste');
   assert.equal(project.type, 'rpg');
@@ -66,6 +67,29 @@ test('cria projeto com estrutura inicial e alterna o projeto ativo', () => {
   assert.deepEqual(Array.from(project.diagram.nodes), []);
   assert.equal(state.getActiveProject().id, project.id);
   assert.equal(localStorage.getItem('grimorio_active_project_id'), project.id);
+  const second = state.createProject({ title: 'Outra campanha', type: 'rpg', description: '' });
+  assert.notEqual(project.id, second.id);
+});
+
+test('registra projeto importado na lista local e o define como ativo', () => {
+  const { window, localStorage } = createApplicationContext();
+  const project = { id: 'imported-id', title: 'Importado', folderPath: 'D:/Scryba/Importado', chapters: [] };
+  window.appState.registerImportedProject(project);
+  assert.equal(window.appState.projects[0].id, 'imported-id');
+  assert.equal(window.appState.getActiveProject().id, 'imported-id');
+  assert.equal(JSON.parse(localStorage.getItem('grimorio_projects_list'))[0].id, 'imported-id');
+});
+
+test('mantém o estado de salvamento sem depender do DOM', () => {
+  const { window } = createApplicationContext();
+  const statuses = [];
+  window.appState.subscribeSaveStatus(status => statuses.push(status));
+
+  window.appState.setSaveStatus('saving');
+  window.appState.setSaveStatus('error', null, false, 'Falha de teste');
+
+  assert.deepEqual(statuses.map(status => status.status), ['saved', 'saving', 'error']);
+  assert.equal(window.appState.saveStatus.error, 'Falha de teste');
 });
 
 test('todos os scripts e folhas de estilo locais declarados no HTML existem', () => {

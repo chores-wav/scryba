@@ -98,7 +98,7 @@
 :root[data-app-theme="witchcraft"] .nav-item.active,
 :root[data-app-theme="witchcraft"] .btn-primary,
 :root[data-app-theme="witchcraft"] .scryba-btn-action,
-:root[data-app-theme="witchcraft"] #btn-open-new-project,
+:root[data-app-theme="witchcraft"] #btn-sidebar-gm,
 :root[data-app-theme="witchcraft"] .dice-floating-button {
   border: 1px solid rgba(192, 132, 252, 0.38);
   color: #F3EED9;
@@ -108,7 +108,7 @@
 
 :root[data-app-theme="witchcraft"] .btn-primary:hover,
 :root[data-app-theme="witchcraft"] .scryba-btn-action:hover,
-:root[data-app-theme="witchcraft"] #btn-open-new-project:hover,
+:root[data-app-theme="witchcraft"] #btn-sidebar-gm:hover,
 :root[data-app-theme="witchcraft"] .dice-floating-button:hover,
 :root[data-app-theme="witchcraft"] .dice-floating-button[aria-expanded="true"] {
   background: linear-gradient(135deg, #7E22CE 0%, #5B21B6 100%);
@@ -266,7 +266,7 @@
   background: #304538;
   color: #D8E9DA;
 }
-/* Cyberpunk: grade tÃ©cnica, linhas de varredura e molduras neon angulares. */
+/* Cyberpunk: grade técnica, linhas de varredura e molduras neon angulares. */
 :root[data-app-theme="cyberpunk"] .view-section::before {
   content: "";
   position: absolute;
@@ -438,7 +438,7 @@
 :root[data-app-theme="vampire"] .btn-primary,
 :root[data-app-theme="vampire"] .scryba-btn-action,
 :root[data-app-theme="vampire"] .nav-item.active,
-:root[data-app-theme="vampire"] #btn-open-new-project,
+:root[data-app-theme="vampire"] #btn-sidebar-gm,
 :root[data-app-theme="vampire"] .dice-floating-button {
   border: 1px solid rgba(217, 138, 152, 0.38);
   color: #F5E9E8;
@@ -448,7 +448,7 @@
 
 :root[data-app-theme="vampire"] .btn-primary:hover,
 :root[data-app-theme="vampire"] .scryba-btn-action:hover,
-:root[data-app-theme="vampire"] #btn-open-new-project:hover,
+:root[data-app-theme="vampire"] #btn-sidebar-gm:hover,
 :root[data-app-theme="vampire"] .dice-floating-button:hover,
 :root[data-app-theme="vampire"] .dice-floating-button[aria-expanded="true"] {
   background: linear-gradient(135deg, #A92740 0%, #681728 100%);
@@ -542,7 +542,7 @@
   background-image: linear-gradient(145deg, rgba(110, 23, 42, 0.07), transparent 58%);
 }
 
-/* Steampunk: engrenagens gravadas, latÃ£o escovado e rebites nos painÃ©is. */
+/* Steampunk: engrenagens gravadas, latão escovado e rebites nos painéis. */
 :root[data-app-theme="steampunk"] {
   --bg-app: #100D0A;
   --bg-home: #15100C;
@@ -637,7 +637,7 @@
   background-size: 28px 28px, 112px 112px;
 }
 
-/* Camadas de acabamento: instrumentos gravados, latÃ£o e couro escuro. */
+/* Camadas de acabamento: instrumentos gravados, latão e couro escuro. */
 :root[data-app-theme="steampunk"] .view-section::before,
 :root[data-app-theme="steampunk"] .sidebar::after {
   background-image: url("../assets/steampunk-clockwork.svg"), radial-gradient(ellipse at 78% 82%, rgba(193, 126, 50, 0.11), transparent 44%);
@@ -682,12 +682,6 @@
   box-shadow: inset 0 -1px rgba(232, 194, 129, 0.08), 0 3px 14px rgba(0, 0, 0, 0.13);
 }
 
-:root[data-app-theme="steampunk"] .sidebar-project-widget {
-  background: linear-gradient(135deg, rgba(104, 67, 33, 0.34), rgba(28, 20, 14, 0.72));
-  border-bottom-color: rgba(181, 135, 73, 0.3);
-  box-shadow: inset 0 1px rgba(255, 226, 176, 0.07), inset 0 -1px rgba(0, 0, 0, 0.35);
-}
-
 :root[data-app-theme="steampunk"] .nav-item.active {
   color: #F2E0BD;
   background: linear-gradient(105deg, rgba(127, 83, 38, 0.56), rgba(67, 46, 27, 0.7));
@@ -713,7 +707,7 @@
 }
 
 :root[data-app-theme="steampunk"] .btn-primary,
-:root[data-app-theme="steampunk"] #btn-open-new-project,
+:root[data-app-theme="steampunk"] #btn-sidebar-gm,
 :root[data-app-theme="steampunk"] .dice-floating-button,
 :root[data-app-theme="steampunk"] .scryba-btn-action {
   color: #F2E2C3;
@@ -725,7 +719,7 @@
 }
 
 :root[data-app-theme="steampunk"] .btn-primary:hover,
-:root[data-app-theme="steampunk"] #btn-open-new-project:hover,
+:root[data-app-theme="steampunk"] #btn-sidebar-gm:hover,
 :root[data-app-theme="steampunk"] .dice-floating-button:hover,
 :root[data-app-theme="steampunk"] .scryba-btn-action:hover {
   background-image: linear-gradient(145deg, rgba(255, 232, 183, 0.26), transparent 50%), linear-gradient(180deg, #896237, #5A3E24);
@@ -811,7 +805,7 @@
   border-color: transparent;
 }
 
-/* Badges mantÃªm as cores semÃ¢nticas em todos os temas, com superfÃ­cies da paleta ativa. */
+/* Badges mantêm as cores semânticas em todos os temas, com superfícies da paleta ativa. */
 :root[data-app-theme] .badge-book,
 :root[data-app-theme] .scryba-recent-badge.badge-book {
   color: #60A5FA;
@@ -893,7 +887,7 @@
   box-shadow: inset 0 1px rgba(255, 229, 184, 0.14), 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
-/* CartÃµes e ferramentas do Mapa mental em pergaminho, no tema Medieval. */
+/* Cartões e ferramentas do Mapa mental em pergaminho, no tema Medieval. */
 :root[data-app-theme="medieval"] .canvas-toolbar,
 :root[data-app-theme="medieval"] .canvas-hint,
 :root[data-app-theme="medieval"] .canvas-connection-popover {
@@ -987,7 +981,7 @@
 :root[data-app-theme="medieval"] .connection-preview { stroke: #80552B; }
 :root[data-app-theme="medieval"] .connection-label { fill: #49331D; stroke: #E2CEA5; }
 
-/* Tipografia padrÃ£o acompanha imediatamente a troca do tema do aplicativo. */
+/* Tipografia padrão acompanha imediatamente a troca do tema do aplicativo. */
 /* Tema claro: corrige os textos fixos em branco e adapta a marca ao papel claro. */
 :root[data-app-theme="light"] .nav-item.active {
   background-color: var(--accent-brand);
@@ -1038,7 +1032,7 @@
   mix-blend-mode: multiply;
 }
 
-/* Molduras reaproveitam o realce de cada tema nos cabeÃ§alhos e controles. */
+/* Molduras reaproveitam o realce de cada tema nos cabeçalhos e controles. */
 :root[data-app-theme="witchcraft"] .modal-header,
 :root[data-app-theme="witchcraft"] .sidebar-header,
 :root[data-app-theme="steampunk"] .modal-header,
@@ -1046,12 +1040,9 @@
   box-shadow: inset 0 -1px rgba(210, 170, 116, 0.1);
 }
 
-@media (max-width: 720px) {
-  :root[data-app-theme="steampunk"] .view-section::before { background-size: 190px; }
-  :root[data-app-theme="vampire"] .view-section::after { right: 10px; bottom: 10px; width: 112px; height: 150px; }
-}
 
-/* Tema escuro padrÃ£o: preto OLED, grafite e realces neutros. */
+
+/* Tema escuro padrão: preto OLED, grafite e realces neutros. */
 :root[data-app-theme="dark"] .btn-primary,
 :root[data-app-theme="dark"] .scryba-btn-action {
   background: #23232A;
@@ -1114,7 +1105,7 @@
   backdrop-filter: blur(8px);
 }
 
-/* O canvas acompanha o fundo temÃ¡tico do Mural de EstÃ©tica; sÃ³ os pontos ficam por cima. */
+/* O canvas acompanha o fundo temático do Mural de Estética; só os pontos ficam por cima. */
 :root[data-app-theme] .canvas-view {
   background-color: var(--bg-app);
 }
@@ -1160,7 +1151,7 @@
 
 :root[data-app-theme] .dice-floating-label { display: none; }
 
-/* GrimÃ³rio: cada tema aplica sua prÃ³pria textura e ornamento aos cards. */
+/* Grimório: cada tema aplica sua própria textura e ornamento aos cards. */
 :root[data-app-theme="dark"] .spell-card {
   background: linear-gradient(145deg, #19191E, #121215 68%);
   border-color: #303037;

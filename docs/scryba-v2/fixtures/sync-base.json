@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "syncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+  "baseId": "9d3c9dd4-66c0-47e8-8680-94c7aac1ffdf",
+  "participants": [
+    { "deviceId": "desktop-fixture", "platform": "desktop", "localProjectId": "fixture-desktop-01", "participantGeneration": 1, "status": "active", "acknowledgedSequence": 2, "stateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+    { "deviceId": "mobile-fixture", "platform": "mobile", "localProjectId": "fixture-mobile-99", "participantGeneration": 1, "status": "active", "acknowledgedSequence": 2, "stateHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+  ],
+  "stateHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "portableHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "canonicalization": "RFC8785-SHA256",
+  "sourceCompleteness": "complete"
+}

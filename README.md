@@ -53,3 +53,9 @@ Certifique-se de ter o [Node.js](https://nodejs.org/) e o **Git** instalados na 
 1. **Clone o repositório:**
    ```bash
    git clone [https://github.com/chores-wav/scryba.git](https://github.com/chores-wav/scryba.git)
+
+# Atualizações automáticas (Windows)
+
+O instalador NSIS consulta os Releases públicos de `chores-wav/scryba` ao iniciar, baixa versões novas e pede para reiniciar. Para preparar este computador para compilar releases, gere uma chave Ed25519 uma única vez com `npm run updates:keygen`; a chave privada fica em `.secrets/update-private-key.pem`, que é ignorada pelo Git. Preserve essa chave para todas as versões futuras.
+
+`npm run dist:win` gera o instalador sem publicar. Para publicar uma versão no GitHub, configure `GH_TOKEN` com permissão de Releases e rode `npm run dist:win -- --publish always`. O empacotamento Windows não exige certificado Authenticode: a verificação Authenticode do electron-updater fica desativada, mas cada manifesto continua exigindo uma assinatura Ed25519 válida verificada pela chave pública incorporada ao app. Sem Authenticode, o Windows SmartScreen pode exibir avisos de editor desconhecido ou de segurança. A configuração `win.sign` permanece disponível para adoção futura de um certificado OV/EV.

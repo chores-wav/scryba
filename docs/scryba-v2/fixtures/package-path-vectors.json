@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "valid": [
+    "project/portable.json",
+    "assets/sha256/ab/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+    "tools/future-writing/data.json"
+  ],
+  "invalid": [
+    { "path": "../escape.json", "reason": "dot-segment" },
+    { "path": "C:/drive.json", "reason": "absolute-drive-path" },
+    { "path": "tools\\\\bad/data.json", "reason": "backslash" },
+    { "path": "tools/CON/data.json", "reason": "reserved-device-name" },
+    { "path": "tools/NUL.txt/data.json", "reason": "reserved-device-name-with-extension" },
+    { "path": "tools/LPT¹/data.json", "reason": "reserved-device-name-superscript" },
+    { "path": "tools/name./data.json", "reason": "trailing-dot" },
+    { "path": "tools/name /data.json", "reason": "trailing-space" },
+    { "path": "tools/a<b/data.json", "reason": "windows-forbidden-character" },
+    { "path": "tools/question?/data.json", "reason": "windows-forbidden-character" },
+    { "path": "tools//data.json", "reason": "empty-segment" },
+    { "path": "tools/café/data.json", "reason": "not-unicode-nfc" }
+  ],
+  "collisions": [
+    ["tools/Future/data.json", "tools/future/data.json"],
+    ["tools/café/data.json", "tools/café/data.json"],
+    ["tools/K/data.json", "tools/K/data.json"],
+    ["tools/Σ/data.json", "tools/ς/data.json"],
+    ["tools/ß/data.json", "tools/ss/data.json"],
+    ["tools/a\u00ADb/data.json", "tools/ab/data.json"],
+    ["tools/①/data.json", "tools/1/data.json"],
+    ["tools/ﬃ/data.json", "tools/ffi/data.json"],
+    ["tools/É/data.json", "tools/é/data.json"]
+  ]
+}

@@ -392,10 +392,4 @@
   background: color-mix(in srgb, var(--accent-brand) 12%, transparent);
 }
 
-@media (max-width: 640px) {
-  .moodboard-header { top: 10px; left: 10px; gap: 8px; padding: 8px; }
-  .moodboard-header p { display: none; }
-  .moodboard-header h2 { font-size: 0.82rem; }
-  .moodboard-header .btn { padding: 7px 9px; font-size: 0.72rem; }
-  .moodboard-toolbar { right: 10px; bottom: 10px; }
-}
+

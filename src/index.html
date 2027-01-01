@@ -11,18 +11,26 @@
   <link rel="stylesheet" href="styles/modules/launch-screen.css">
   <link rel="stylesheet" href="styles/components.css">
   <link rel="stylesheet" href="styles/modules/dashboard.css">
+  <link rel="stylesheet" href="styles/modules/project-home.css">
   <link rel="stylesheet" href="styles/modules/editor.css">
   <link rel="stylesheet" href="styles/modules/notes.css">
   <link rel="stylesheet" href="styles/modules/characters.css">
   <link rel="stylesheet" href="styles/modules/character-sheets.css">
+  <link rel="stylesheet" href="styles/modules/gm-panel.css">
+  <link rel="stylesheet" href="styles/modules/session-history.css">
   <link rel="stylesheet" href="styles/modules/world.css">
   <link rel="stylesheet" href="styles/modules/moodboard.css">
+  <link rel="stylesheet" href="styles/modules/gallery.css">
   <link rel="stylesheet" href="styles/modules/canvas.css">
   <link rel="stylesheet" href="styles/modules/planner.css">
   <link rel="stylesheet" href="styles/modules/organization.css">
   <link rel="stylesheet" href="styles/modules/dice-roller.css">
   <link rel="stylesheet" href="styles/modules/audio-pad.css">
+  <link rel="stylesheet" href="styles/modules/book-library.css">
+  <link rel="stylesheet" href="styles/modules/spell-catalog.css">
+  <link rel="stylesheet" href="styles/modules/bestiary.css">
   <link rel="stylesheet" href="styles/themes.css">
+  <link rel="stylesheet" href="styles/polish.css">
 </head>
 <body>
   <div class="launch-screen" id="app-launch-screen" role="status" aria-label="Abrindo o Scryba">
@@ -65,8 +73,8 @@
     <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/></symbol>
     <symbol id="icon-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></symbol>
     <symbol id="icon-d20" viewBox="0 0 24 24">
-      <path d="M12 2.25 21.35 9.05 17.78 20H6.22L2.65 9.05 12 2.25Z"/>
-      <path d="M12 2.25 7.2 10.4M12 2.25l4.8 8.15M2.65 9.05l4.55 1.35M6.22 20 9 16m8.78 4L15 16m6.35-6.95-4.55 1.35M9 16h6l1.8-5.6-4.8-3.4-4.8 3.4L9 16Z"/>
+      <path d="M12 1.35 22.2 7.2v9.6L12 22.65 1.8 16.8V7.2L12 1.35Z"/>
+      <path d="m2.1 7.35 8.7 1.2m11.1-1.2-8.7 1.2M12 1.6v6.95M2 7.5l4.15 8.1m15.85-8.1-4.15 8.1M12 8.55 6.15 15.6h11.7L12 8.55Zm-5.85 7.05L12 22.4m5.85-6.8L12 22.4M6.15 15.6l3.15 4.15m8.55-4.15-3.15 4.15"/>
     </symbol>
     <symbol id="icon-scroll" viewBox="0 0 24 24"><path d="M7 3h12v15a3 3 0 0 1-3 3H6a3 3 0 0 1 0-6h13M7 3a3 3 0 0 0 0 6h12M10 13h6"/></symbol>
     <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
@@ -84,7 +92,7 @@
       <img src="assets/scryba-mark.png" alt="Scryba" class="storage-setup-logo">
       <span class="organization-kicker">Configuração inicial obrigatória</span>
       <h1 id="storage-setup-title">Onde vamos guardar seus projetos?</h1>
-      <p>Escolha uma pasta gravável no computador. O Scryba salvará seus projetos nela e usará esse local como padrão. Você poderá trocar a pasta depois nas configurações.</p>
+      <p>Escolha uma pasta gravável para armazenar seus projetos. Você poderá trocar o local depois nas configurações.</p>
       <button type="button" class="btn btn-primary" id="btn-select-initial-storage">Escolher pasta de armazenamento</button>
       <div class="storage-setup-status" id="storage-setup-status" role="status" aria-live="polite">Selecione uma pasta para continuar.</div>
     </section>
@@ -104,22 +112,20 @@
         <button type="button" class="btn-icon" id="btn-toggle-sidebar" title="Recolher / Expandir Menu" aria-label="Recolher ou expandir menu"><svg class="scryba-icon sidebar-toggle-arrow" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
       </div>
 
-      <!-- Widget do Projeto Atual -->
-      <div class="sidebar-project-widget">
-        <div class="sidebar-project-info">
-          <div class="sidebar-project-title" id="sidebar-active-project-title">Crônicas do Solstício</div>
-          <div id="sidebar-active-project-badge" style="margin-top: 4px;">
-            <span class="badge badge-book"><span class="scryba-icon scryba-book-icon" aria-hidden="true"></span> Livro</span>
-          </div>
-        </div>
-      </div>
-
       <!-- Navegação dos Módulos -->
       <nav class="sidebar-nav">
         <div class="nav-category">Geral</div>
-        <div class="nav-item" data-view="dashboard">
+        <div class="nav-item" data-view="project-home">
           <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-home"></use></svg>
-          <span class="nav-label">Início</span>
+          <span class="nav-label">Visão Geral</span>
+        </div>
+        <div class="nav-item" data-view="library">
+          <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-library"></use></svg>
+          <span class="nav-label">Biblioteca</span>
+        </div>
+        <div class="nav-item" data-view="sessions">
+          <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+          <span class="nav-label">Sessões Realizadas</span>
         </div>
 
         <div class="nav-category">Criação & Escrita</div>
@@ -143,11 +149,23 @@
         <div class="nav-category">Construção de Mundo</div>
         <div class="nav-item" data-view="world">
           <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-globe"></use></svg>
-          <span class="nav-label">Mundo & Magias</span>
+          <span class="nav-label">Mundo</span>
+        </div>
+        <div class="nav-item" data-view="magic">
+          <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg>
+          <span class="nav-label">Magia</span>
+        </div>
+        <div class="nav-item rpg-only-nav-item" data-view="bestiary" hidden>
+          <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+          <span class="nav-label">Bestiário</span>
         </div>
         <div class="nav-item" data-view="moodboard">
           <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-image"></use></svg>
           <span class="nav-label">Mural de Estética</span>
+        </div>
+        <div class="nav-item rpg-only-nav-item" data-view="gallery" hidden>
+          <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-image"></use></svg>
+          <span class="nav-label">Galeria</span>
         </div>
         <div class="nav-item rpg-only-nav-item" data-view="audio" hidden>
           <svg class="nav-icon scryba-icon" aria-hidden="true"><use href="#icon-music"></use></svg>
@@ -169,8 +187,8 @@
       </nav>
 
       <div class="sidebar-footer" style="flex-direction: column; gap: 8px;">
-        <button class="btn btn-primary" id="btn-open-new-project" title="Novo projeto" aria-label="Novo projeto">
-          <span class="sidebar-new-project-label">+ Novo Projeto</span>
+        <button class="btn btn-primary sidebar-gm-launch" id="btn-sidebar-gm" type="button" title="Mestrar campanha" aria-label="Mestrar campanha" hidden>
+          <span class="nav-icon-gm sidebar-gm-icon" aria-hidden="true"></span><span class="sidebar-gm-label">Mestrar</span>
         </button>
         <button class="btn btn-ghost settings-sidebar-button" id="btn-open-settings" type="button" title="Configurações" aria-haspopup="dialog" aria-controls="modal-settings">
           <span class="scryba-icon scryba-settings-icon" aria-hidden="true"></span><span class="settings-button-label">Configurações</span>
@@ -183,12 +201,12 @@
          CONTEÚDO PRINCIPAL (VIEWPORT)
          ========================================== -->
     <main class="main-content">
+      <div class="workspace-tabbar" id="workspace-tabbar" aria-label="Guias do espaço de trabalho"></div>
       
       <!-- Topo / Barra de Ferramentas Superior (Oculta na Tela Inicial) -->
       <header class="app-header">
         <div class="header-left">
-          <span class="header-title" id="header-view-title">Editor de Escrita</span>
-          <span id="header-project-badge"></span>
+<span class="header-title" id="header-view-title">Editor de Escrita</span>
         </div>
         <div class="header-right">
           <button class="btn btn-ghost" id="btn-editor-focus" title="Modo Sem Distrações"><svg class="scryba-icon" aria-hidden="true"><use href="#icon-search"></use></svg> Modo Foco</button>
@@ -197,12 +215,23 @@
 
       <!-- CONTAINER DINÂMICO DE VIEWS -->
       <div class="view-container">
+        <section class="view-section" id="view-gm"><div id="gm-panel" class="gm-panel-root"></div></section>
+        <section class="view-section" id="view-sessions"><div id="sessions-history" class="sessions-history-root"></div></section>
+        <section class="view-section" id="view-project-home"><div id="project-home-root" class="project-home-root"></div></section>
 
         <!-- 1. VIEW: TELA INICIAL (SCRYBA - MINIMALISTA & CENTRALIZADA) -->
         <section class="view-section active" id="view-dashboard">
           <div class="scryba-home-viewport">
             <button class="home-settings-button" id="btn-home-settings" type="button" aria-label="Configurações" title="Configurações">
               <span class="scryba-icon scryba-settings-icon" aria-hidden="true"></span>
+            </button>
+            <button class="home-character-share-button" id="btn-home-receive-character" type="button" aria-label="Receber personagem" title="Receber personagem">
+              <svg class="scryba-icon" aria-hidden="true"><use href="#icon-users"></use></svg>
+              <span class="home-character-share-plus" aria-hidden="true">+</span>
+            </button>
+            <button class="home-character-share-button home-homebrew-button" id="btn-home-homebrew" type="button" aria-label="Criar homebrews D&D" title="Criar homebrews D&D">
+              <svg class="scryba-icon homebrew-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-1.2 13H6.2L5 8Z"/><path d="M18 11h1.2a2.8 2.8 0 0 1 0 5.6h-1.7M5 11h12M8 5.5c0-1 .8-1.8 1.8-1.8.5 0 1 .2 1.3.6.4-.9 1.2-1.5 2.2-1.5 1.3 0 2.3 1 2.3 2.3 1 0 1.8.8 1.8 1.8"/></svg>
+              <span class="home-character-share-plus" aria-hidden="true">+</span>
             </button>
             <div class="scryba-home-container">
               
@@ -243,8 +272,8 @@
             </div>
           </div>
         </section>
-
-        <!-- 2. VIEW: EDITOR DE ESCRITA (ESTILO WATTPAD & NOTION) -->
+        <section class="view-section" id="view-library"><div class="book-library" id="book-library"></div></section>
+<!-- 2. VIEW: EDITOR DE ESCRITA (ESTILO WATTPAD & NOTION) -->
         <section class="view-section" id="view-editor">
           <div class="editor-module">
             <!-- Barra Lateral de Capítulos (Drag & Drop e Status) -->
@@ -514,6 +543,7 @@
                     <button type="button" class="char-menu-item char-menu-item-danger" data-action="clear" role="menuitem">Limpar galeria</button>
                   </div>
                 </div>
+                <button class="btn btn-secondary" id="btn-random-npc">NPC aleatório</button>
                 <button class="btn btn-primary" id="btn-new-character">+ Novo Personagem</button>
               </div>
             </div>
@@ -524,25 +554,68 @@
         <!-- 5. VIEW: WORLDBUILDING & MAGIAS -->
         <section class="view-section" id="view-world">
           <div class="world-view">
-            <div class="world-nav-subtabs">
-              <button class="world-subtab active" data-subtab="world"><svg class="scryba-icon" aria-hidden="true"><use href="#icon-building"></use></svg> Sociedade, Leis & Geografia</button>
-              <button class="world-subtab" data-subtab="spells"><svg class="scryba-icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg> Grimório de Magias & Rituais</button>
+
+            <!-- 5.1 GALERIA DE LOCALIZAÇÕES -->
+            <div id="world-locations-view" class="world-locations-view">
+              <header class="organization-header world-locations-header">
+                <div>
+                  <span class="organization-kicker">Construção de Mundo</span>
+                  <h2>Localizações do Mundo</h2>
+                  <p>Crie e organize as regiões, reinos, cidades e territórios do seu universo.</p>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-create-world-location">+ Nova localização</button>
+              </header>
+              <div id="world-locations-gallery" class="world-locations-gallery"></div>
             </div>
 
-            <!-- Seção de Worldbuilding Estruturada -->
-            <div id="world-lore-container" class="world-sections-grid" aria-label="Tópicos de Worldbuilding"></div>
+            <!-- 5.2 DETALHE DA LOCALIZAÇÃO -->
+            <div id="world-detail-view" class="world-detail-view" hidden>
+              <header class="organization-header world-detail-header">
+                <div class="world-detail-heading">
+                  <button type="button" class="btn btn-ghost world-location-back" id="btn-back-world-locations">← Todas as localizações</button>
+                  <span class="organization-kicker" id="world-location-type-badge">Localização</span>
+                  <div class="world-detail-title-row">
+                    <h2 id="world-location-title">Nome da Localização</h2>
+                    <div class="world-location-actions">
+                      <button type="button" class="btn btn-ghost" id="btn-edit-world-location" title="Editar informações da localização">Editar</button>
+                      <button type="button" class="btn btn-ghost world-location-delete" id="btn-delete-world-location" title="Excluir localização">Excluir</button>
+                    </div>
+                  </div>
+                  <p id="world-location-description" class="world-location-description"></p>
+                </div>
+              </header>
 
-            <!-- Seção de Magias -->
-            <div id="world-spells-container" style="display: none;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h3>Feitiços e Rituais Registrados</h3>
-                <button class="btn btn-primary" id="btn-new-spell">+ Novo registro</button>
-              </div>
-              <div class="spells-grid" id="spells-grid"></div>
+              <!-- Tópicos de construção de mundo -->
+              <div id="world-lore-container" class="world-sections-grid" aria-label="Tópicos de Worldbuilding"></div>
             </div>
 
           </div>
         </section>
+
+        <section class="view-section" id="view-magic">
+          <div class="world-view">
+            <header class="organization-header spell-page-header">
+              <div class="spell-page-heading">
+                <span class="organization-kicker">Construção de Mundo</span>
+                <h2>Grimório de Magias & Rituais</h2>
+                <p>Registre e consulte as magias e os rituais do projeto.</p>
+              </div>
+              <button class="btn btn-primary" id="btn-new-spell">+ Novo registro</button>
+              <div class="spell-catalog-controls" id="spell-catalog-controls" hidden>
+                <input class="form-input" id="spell-catalog-search" type="search" placeholder="Pesquisar nome, efeito ou classe" aria-label="Pesquisar magias">
+                <details class="spell-control-menu spell-filter-menu"><summary aria-label="Filtrar magias">Filtrar</summary><div class="spell-control-panel"><label>Círculo<select class="form-select" id="spell-catalog-level" aria-label="Filtrar por círculo"><option value="">Todos os círculos</option><option value="0">Truques</option><option value="1">1º círculo</option><option value="2">2º círculo</option><option value="3">3º círculo</option><option value="4">4º círculo</option><option value="5">5º círculo</option><option value="6">6º círculo</option><option value="7">7º círculo</option><option value="8">8º círculo</option><option value="9">9º círculo</option></select></label>
+                  <label>Escola<select class="form-select" id="spell-catalog-school" aria-label="Filtrar por escola"><option value="">Todas as escolas</option><option>Abjuração</option><option>Adivinhação</option><option>Conjuração</option><option>Encantamento</option><option>Evocação</option><option>Ilusão</option><option>Necromancia</option><option>Transmutação</option></select></label>
+                  <label>Classe<select class="form-select" id="spell-catalog-class" aria-label="Filtrar por classe"><option value="">Todas as classes</option></select></label></div></details>
+                <details class="spell-control-menu spell-sort-menu"><summary aria-label="Ordenar magias">Ordenar</summary><div class="spell-control-panel spell-sort-options"><button type="button" data-spell-sort-option="name-asc">Nome (A–Z)</button><button type="button" data-spell-sort-option="name-desc">Nome (Z–A)</button><button type="button" data-spell-sort-option="level-asc">Círculo crescente</button><button type="button" data-spell-sort-option="level-desc">Círculo decrescente</button><button type="button" data-spell-sort-option="school">Escola</button></div></details>
+                <span id="spell-results-count" aria-live="polite"></span>
+              </div>
+            </header>
+            <div class="spells-grid" id="spells-grid"></div>
+            <details class="spell-catalog-attribution" id="spell-catalog-attribution" hidden><summary>Fonte do conteúdo padrão</summary><p>Catálogo baseado no Livro do Jogador (2024), no arquivo com erratas de agosto.</p></details>
+          </div>
+        </section>
+
+        <section class="view-section" id="view-bestiary"><div id="bestiary-root"></div></section>
 
         <!-- 6. VIEW: MURAL VISUAL DE ESTÉTICA (MOODBOARD) -->
         <section class="view-section" id="view-moodboard">
@@ -574,6 +647,10 @@
           </div>
         </section>
 
+        <section class="view-section" id="view-gallery">
+          <div id="gallery-root" class="gallery-root"></div>
+        </section>
+
         <section class="view-section" id="view-audio">
           <div class="audio-pad-view">
             <header class="audio-page-header">
@@ -587,7 +664,7 @@
             <div class="audio-category-grid">
               <section class="audio-category-card" data-audio-panel="music">
                 <header class="audio-category-header">
-                  <div class="audio-category-symbol audio-music-symbol" aria-hidden="true">♫</div>
+                  <div class="audio-category-symbol audio-music-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></svg></div>
                   <div><span class="audio-category-kicker">AMBIENTAÇÃO</span><h3>Músicas</h3><p>As faixas selecionadas tocam em loop. Solte arquivos ou pastas aqui para adicioná-los.</p></div>
                   <button type="button" class="btn btn-primary audio-add-button" data-audio-add="music">+ Adicionar música</button>
                 </header>
@@ -596,7 +673,7 @@
               </section>
               <section class="audio-category-card" data-audio-panel="effects">
                 <header class="audio-category-header">
-                  <div class="audio-category-symbol audio-effects-symbol" aria-hidden="true">◖</div>
+                  <div class="audio-category-symbol audio-effects-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4"/></svg></div>
                   <div><span class="audio-category-kicker">AÇÃO & ATMOSFERA</span><h3>Efeitos sonoros</h3><p>Toque sons sob demanda. Solte arquivos ou pastas aqui para adicioná-los.</p></div>
                   <button type="button" class="btn btn-primary audio-add-button" data-audio-add="effects">+ Adicionar efeito</button>
                 </header>
@@ -607,10 +684,10 @@
             <section class="audio-player" aria-label="Controles de reprodução">
               <div class="audio-player-track"><span class="audio-player-eyebrow">TOCANDO AGORA</span><strong id="audio-current-track">Escolha uma música</strong></div>
               <div class="audio-player-controls">
-                <button type="button" class="audio-control-button" id="audio-previous" aria-label="Faixa anterior" title="Faixa anterior">|◀</button>
+                <button type="button" class="audio-control-button" id="audio-previous" aria-label="Faixa anterior" title="Faixa anterior"><svg class="audio-transport-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6 9 12l10 6z"/></svg></button>
                 <button type="button" class="audio-control-button audio-control-primary" id="audio-play-pause" aria-label="Tocar" title="Tocar"><svg class="audio-transport-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-                <button type="button" class="audio-control-button" id="audio-next" aria-label="Próxima faixa" title="Próxima faixa">▶|</button>
-                <button type="button" class="audio-control-button audio-control-repeat is-active" id="audio-repeat" aria-label="Repetir faixa: ativado" aria-pressed="true" title="Repetir faixa">↻</button>
+                <button type="button" class="audio-control-button" id="audio-next" aria-label="Próxima faixa" title="Próxima faixa"><svg class="audio-transport-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 6l10 6-10 6z"/></svg></button>
+                <button type="button" class="audio-control-button audio-control-repeat is-active" id="audio-repeat" aria-label="Repetir faixa: ativado" aria-pressed="true" title="Repetir faixa"><svg class="audio-transport-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg></button>
               </div>
               <div class="audio-player-progress"><span id="audio-current-time">0:00</span><input id="audio-progress" type="range" min="0" max="1000" value="0" aria-label="Progresso da música"><span id="audio-duration">0:00</span></div>
             </section>
@@ -623,6 +700,7 @@
             <!-- Barra Flutuante de Ferramentas do Canvas -->
             <div class="canvas-toolbar">
               <button type="button" class="btn btn-primary" id="btn-add-node">+ Novo cartão</button>
+              <button type="button" class="btn btn-ghost" id="btn-attach-project-item">↗ Anexar item</button>
               <button type="button" class="btn btn-ghost" id="btn-connect-nodes" aria-pressed="false">↗ Conectar</button>
               <span class="canvas-toolbar-divider"></span>
               <button type="button" class="btn btn-ghost canvas-snap-toggle" id="btn-canvas-snap" aria-label="Alinhamento magnético" aria-pressed="true" title="Alinhamento magnético ligado">⌖ Alinhar</button>
@@ -787,6 +865,17 @@
               </div>
             </div>
 
+            <div class="form-group" id="proj-system-group" hidden>
+              <label class="form-label" for="proj-system">Sistema de RPG *</label>
+              <select id="proj-system" class="form-select" required>
+                <option value="">Selecione o sistema da campanha</option>
+                <option value="dnd5e">D&amp;D 5e</option>
+                <option value="vampire-masquerade">Vampiro: A Máscara</option>
+                <option value="zombicide-chronicles">Zombicide: Chronicles</option>
+                <option value="mutants-masterminds">Mutantes &amp; Malfeitores 3e</option>
+              </select>
+            </div>
+
             <div class="form-group">
               <label class="form-label" for="proj-desc">Breve Resumo ou Premissa</label>
               <textarea id="proj-desc" class="form-textarea" placeholder="Sobre o que é este livro ou campanha?"></textarea>
@@ -828,7 +917,68 @@
         </div>
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
           <button type="button" class="btn btn-primary" id="btn-projects-modal-create">+ Novo Projeto</button>
-          <button type="button" class="btn btn-ghost" id="btn-cancel-projects-modal">Fechar</button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-secondary" id="btn-import-scryba">Importar .scryba</button>
+            <button type="button" class="btn btn-secondary" id="btn-sync-devices">Sincronizar</button>
+            <button type="button" class="btn btn-secondary" id="btn-validate-scryba">Validar .scryba</button>
+            <button type="button" class="btn btn-ghost" id="btn-cancel-projects-modal">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-sync-devices" aria-hidden="true">
+      <section class="modal-card local-sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-devices-title">
+        <header class="modal-header"><div><span class="audio-page-kicker">REDE LOCAL</span><h3 id="sync-devices-title">Sincronizar dispositivos</h3></div><button type="button" class="btn-icon" id="btn-close-sync-devices" aria-label="Fechar">×</button></header>
+        <div class="modal-body local-sync-body">
+          <p id="sync-devices-status" role="status" aria-live="polite">Iniciando uma sessão temporária…</p>
+          <img id="sync-devices-qr" alt="QR Code para conectar o Scryba Mobile" hidden>
+          <p id="sync-devices-address" class="local-sync-address" hidden></p>
+          <p class="local-sync-hint">No Mobile, toque em <strong>Ajustes → Sincronizar</strong> e leia este código. Os dois dispositivos precisam estar na mesma rede local. O PC pode estar ligado por Ethernet e o celular pelo Wi-Fi do mesmo roteador.</p>
+        </div>
+        <footer class="modal-footer"><button type="button" class="btn btn-ghost" id="btn-stop-sync-devices">Encerrar sessão</button></footer>
+      </section>
+    </div>
+
+    <div class="modal-overlay" id="modal-character-share" aria-hidden="true">
+      <section class="modal-card local-sync-modal" role="dialog" aria-modal="true" aria-labelledby="character-share-title">
+        <header class="modal-header"><div><span class="audio-page-kicker">COMPARTILHAMENTO LOCAL</span><h3 id="character-share-title">Receber personagem</h3></div><button type="button" class="btn-icon" data-close-character-share aria-label="Fechar">×</button></header>
+        <div class="modal-body local-sync-body">
+          <p data-character-share-status role="status" aria-live="polite">Iniciando uma sessão temporária…</p>
+          <img data-character-share-qr alt="QR Code para compartilhar personagem" hidden>
+          <p data-character-share-address class="local-sync-address" hidden></p>
+          <section data-character-share-review hidden></section>
+        </div>
+        <footer class="modal-footer"><button type="button" class="btn btn-ghost" data-close-character-share>Encerrar sessão</button></footer>
+      </section>
+    </div>
+
+    <div class="modal-overlay" id="modal-validate-scryba" aria-hidden="true">
+      <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="validate-scryba-title">
+        <div class="modal-header">
+          <div><span class="audio-page-kicker">PACOTE PORTÁTIL</span><h3 id="validate-scryba-title">Validador .scryba</h3></div>
+          <button type="button" class="btn-icon" id="btn-close-validate-scryba" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-body">
+          <p id="validate-scryba-progress" role="status" aria-live="polite">Selecione um pacote para iniciar.</p>
+          <div id="validate-scryba-result" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-dismiss-validate-scryba">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-import-scryba" aria-hidden="true">
+      <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="import-scryba-title">
+        <div class="modal-header">
+          <div><span class="audio-page-kicker">PACOTE PORTÁTIL</span><h3 id="import-scryba-title">Importar .scryba</h3></div>
+          <button type="button" class="btn-icon" id="btn-close-import-scryba" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-body">
+          <p id="import-scryba-progress" role="status" aria-live="polite">Selecione um pacote para validar.</p>
+          <div id="import-scryba-preview" hidden></div>
+          <div id="import-scryba-actions" class="modal-footer" hidden></div>
         </div>
       </div>
     </div>
@@ -858,6 +1008,13 @@
       </div>
     </div>
 
+    <div class="modal-overlay" id="modal-character-creation-choice" aria-hidden="true">
+      <div class="modal-card character-creation-choice" role="dialog" aria-modal="true" aria-labelledby="character-creation-choice-title">
+        <div class="modal-header"><h3 id="character-creation-choice-title">Como deseja criar a ficha?</h3><button type="button" class="btn-icon" data-close-character-creation aria-label="Fechar">×</button></div>
+        <div class="modal-body"><p>Escolha o fluxo de criação. Você pode ajustar todos os dados da ficha depois.</p><div class="character-creation-options"><button type="button" class="btn btn-secondary" data-character-creation-mode="manual"><strong>Criação manual</strong><span>Abra a ficha completa e preencha os campos livremente. Permitido homebrew.</span></button><button type="button" class="btn btn-primary" data-character-creation-mode="automatic"><strong>Criação automática</strong><span>Avance por etapas e escolha as opções principais do sistema.</span></button></div></div>
+      </div>
+    </div>
+
     <!-- Modal 2: Novo Personagem (Adaptativo) -->
     <div class="modal-overlay" id="modal-character">
       <div class="modal-card modal-lg character-sheet-modal">
@@ -867,25 +1024,24 @@
         </div>
         <form id="form-character">
           <div class="modal-body character-sheet-modal-body">
-            <div class="sheet-toolbar">
-              <label class="form-label" for="char-system-select">Sistema da ficha</label>
-              <select id="char-system-select" class="form-select">
-                <option value="dnd5e">D&amp;D 5e</option>
-                <option value="daggerheart">Daggerheart</option>
-                <option value="ordem-paranormal">Ordem Paranormal RPG</option>
-                <option value="vampire-masquerade">Vampiro: A Máscara</option>
-              </select>
-              <span class="sheet-save-indicator" id="sheet-save-indicator" aria-live="polite">Informe o nome para salvar</span>
-            </div>
+            <div class="sheet-creator-layout">
+              <aside class="sheet-builder-sidebar" id="sheet-builder-sidebar" aria-label="Construtor da ficha">
+                <div class="sheet-builder-sidebar-heading"><span>CONSTRUTOR</span><strong id="sheet-builder-status">Personagem</strong></div>
+                <nav id="sheet-builder-nav" aria-label="Seções da ficha"></nav>
+              </aside>
+              <div class="sheet-builder-canvas">
+                <div class="sheet-toolbar">
+                  <span class="form-label" id="char-system-label">Sistema do projeto</span>
+                  <span class="sheet-save-indicator" id="sheet-save-indicator" aria-live="polite">Informe o nome para salvar</span>
+                </div>
+                <div class="character-wizard-progress" id="character-wizard-progress" hidden><span id="character-wizard-step-label"></span><div><i id="character-wizard-progress-bar"></i></div></div>
 
-            <div class="sheet-common-fields">
+                <div class="sheet-common-fields">
               <div class="form-group">
                 <label class="form-label" for="char-name">Nome do Personagem *</label>
                 <input type="text" id="char-name" class="form-input" placeholder="Nome do personagem" required>
               </div>
               <div class="form-group">
-                <label class="form-label" for="char-role">Papel / Classe / Ocupação</label>
-                <input type="text" id="char-role" class="form-input" placeholder="Ex.: guerreiro, ocultista, artista">
                 <label class="form-label" for="char-subtype-select">Categoria</label>
                 <select id="char-subtype-select" class="form-select">
                   <option value="pj">Personagem jogador (PJ)</option>
@@ -917,16 +1073,20 @@
               <input type="url" id="char-avatar-url" class="form-input" placeholder="https://exemplo.com/imagem.png">
             </div>
 
-            </div>
-            <div id="character-sheet-fields" class="character-sheet-fields"></div>
-            <div class="form-group sheet-summary-field">
-              <label class="form-label" for="char-summary">Resumo rápido</label>
-              <input type="text" id="char-summary" class="form-input" placeholder="Breve frase que define este personagem">
+                </div>
+                <div id="character-sheet-fields" class="character-sheet-fields"></div>
+                <div class="form-group sheet-summary-field">
+                  <label class="form-label" for="char-summary">Resumo rápido</label>
+                  <input type="text" id="char-summary" class="form-input" placeholder="Breve frase que define este personagem">
+                </div>
+              </div>
             </div>
 
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-ghost" id="btn-cancel-char-modal">Cancelar</button>
+            <button type="button" class="btn btn-secondary" id="btn-character-wizard-prev" hidden>Voltar</button>
+            <button type="button" class="btn btn-primary" id="btn-character-wizard-next" hidden>Próxima etapa</button>
             <button type="submit" class="btn btn-primary">Salvar Personagem</button>
           </div>
         </form>
@@ -938,6 +1098,7 @@
         <div class="modal-header">
           <h3 id="character-details-title">Ficha do Personagem</h3>
           <div class="character-details-header-actions">
+
             <button type="button" class="btn btn-secondary" id="btn-edit-character-details">Editar</button>
             <button type="button" class="btn-icon" id="btn-close-character-details" aria-label="Fechar ficha">✕</button>
           </div>
@@ -1007,6 +1168,10 @@
               <label class="form-label" for="spell-lore">Origem / Notas</label>
               <textarea id="spell-lore" class="form-textarea" placeholder="Origem mística ou citação de mago antigo..."></textarea>
             </div>
+            <div class="form-group">
+              <label class="form-label" for="spell-tables">Tabelas e resultados (JSON)</label>
+              <textarea id="spell-tables" class="form-textarea" placeholder='[{"title":"Exemplo","columns":["Resultado","Efeito"],"rows":[["1","Descrição própria"]]}]'></textarea>
+            </div>
             <div class="form-group spell-concentration-field">
               <label><input type="checkbox" id="spell-concentration"> Exige concentração</label>
             </div>
@@ -1028,8 +1193,9 @@
           <span id="spell-detail-level" class="spell-detail-level"></span>
         </div>
         <div id="spell-detail-stats" class="spell-detail-stats"></div>
-        <div class="spell-detail-effect-wrap"><p id="spell-detail-effect" class="spell-detail-effect"></p></div>
+        <p id="spell-detail-effect" class="spell-detail-effect"></p>
         <p id="spell-detail-lore" class="spell-detail-lore" hidden></p>
+        <div id="spell-detail-tables" class="spell-detail-tables" hidden></div>
         <div class="spell-detail-tags" id="spell-detail-tags"></div>
       </article>
     </div>
@@ -1152,6 +1318,11 @@
               <label class="form-label" for="planner-chapter-plan" id="planner-chapter-plan-label">O que deve acontecer neste capítulo?</label>
               <textarea id="planner-chapter-plan" class="form-textarea" rows="8" maxlength="10000" placeholder="Anote cenas, acontecimentos, revelações e mudanças importantes."></textarea>
             </div>
+            <div class="form-group planner-linked-chapter-field" id="planner-linked-chapter-field" hidden>
+              <label class="form-label" for="planner-linked-chapter">Capítulo relacionado no Editor</label>
+              <select id="planner-linked-chapter" class="form-input"><option value="">Sem capítulo relacionado</option></select>
+              <small>Vincule esta sessão a um capítulo já criado no Editor de Escrita.</small>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-ghost" id="btn-cancel-planner-chapter">Cancelar</button>
@@ -1205,6 +1376,37 @@
       </div>
     </div>
 
+    <!-- MODAL: CRIAR / EDITAR LOCALIZAÇÃO DO MUNDO -->
+    <div class="modal-overlay" id="modal-world-location" aria-hidden="true">
+      <section class="modal-card organization-modal world-location-modal" role="dialog" aria-modal="true" aria-labelledby="world-location-modal-title">
+        <header class="modal-header">
+          <h3 id="world-location-modal-title">Criar localização</h3>
+          <button type="button" class="btn-icon" id="btn-close-world-location" aria-label="Fechar">✕</button>
+        </header>
+        <form id="form-world-location">
+          <input type="hidden" id="world-location-id">
+          <div class="modal-body">
+            <label class="form-group">
+              <span class="form-label">Nome da localização *</span>
+              <input class="form-input" id="world-location-name" maxlength="100" required placeholder="Ex.: Reino de Solária, Floresta de Vidro...">
+            </label>
+            <label class="form-group">
+              <span class="form-label">Tipo de território</span>
+              <input class="form-input" id="world-location-type" maxlength="60" placeholder="Ex.: Reino, Continente, Cidade, Floresta, Província...">
+            </label>
+            <label class="form-group world-location-description-field">
+              <span class="form-label">Descrição</span>
+              <textarea class="form-textarea" id="world-location-description-input" rows="3" maxlength="1000" placeholder="Breve resumo ou notas sobre este lugar..."></textarea>
+            </label>
+          </div>
+          <footer class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="btn-cancel-world-location">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-world-location">Criar localização</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+
     <div class="modal-overlay" id="modal-world-topic" aria-hidden="true">
       <div class="modal-card world-topic-modal" role="dialog" aria-modal="true" aria-labelledby="world-topic-modal-title">
         <div class="modal-header">
@@ -1251,7 +1453,7 @@
       <section class="modal-card settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <header class="modal-header">
           <div><h3 id="settings-title">Configurações</h3><p>Personalize a aparência e o comportamento do Scryba.</p></div>
-          <button type="button" class="btn-icon" id="btn-close-settings" aria-label="Fechar configurações">✕</button>
+          <button type="button" class="btn-icon" id="btn-close-settings" aria-label="Fechar janela" title="Fechar">×</button>
         </header>
         <div class="modal-body settings-modal-body">
           <div id="settings-main-content" class="settings-main-content">
@@ -1286,19 +1488,24 @@
           <button type="button" class="btn btn-ghost settings-reset-button" id="btn-reset-settings">Restaurar configurações padrão</button>
           </div>
           <section class="settings-about-view" id="settings-about-view" aria-labelledby="settings-about-title" hidden>
-            <header class="settings-about-hero">
-              <span class="settings-about-emblem" aria-hidden="true"></span>
-              <div><span class="settings-about-kicker">ESTÚDIO CRIATIVO</span><h2 id="settings-about-title">Sobre o Scryba</h2></div>
-            </header>
-            <p class="settings-about-description">O Scryba reúne em um só lugar as ferramentas para escrever histórias e preparar campanhas de RPG.</p>
-            <div class="settings-about-version"><span>Versão instalada</span><strong id="settings-about-version">Consultando…</strong></div>
-            <div class="settings-about-features">
-              <article><strong>Escrita & planejamento</strong><p>Editor de capítulos, anotações, metas e planejamento da narrativa.</p></article>
-              <article><strong>Criação de mundos</strong><p>Personagens, fichas, magias, mapas mentais e mural de referências.</p></article>
-              <article><strong>Mesa de RPG</strong><p>Rolagem de dados, linha do tempo e pad de áudio para ambientar sessões.</p></article>
-            </div>
-            <p class="settings-about-storage">Os projetos ficam organizados na pasta de armazenamento escolhida nas configurações.</p>
-            <button type="button" class="btn btn-secondary settings-about-back" id="btn-back-about">← Voltar às configurações</button>
+            <img class="settings-about-logo" src="assets/scryba-mark.png" alt="Logo do Scryba">
+            <span class="settings-about-kicker">ESTÚDIO CRIATIVO</span>
+            <div class="settings-about-title-row"><h2 id="settings-about-title">Scryba</h2><span class="settings-about-version" id="settings-about-version">1.0</span></div>
+            <p class="settings-about-description">Pensado e escrito para escritores e mestres de RPG.</p>
+            <section class="settings-about-section" aria-labelledby="settings-about-credits-title">
+              <h3 class="settings-about-section-title" id="settings-about-credits-title">Créditos e desenvolvimento</h3>
+              <div class="settings-about-vibe-credit">
+                <span class="settings-about-avatar"><img src="assets/developer-credit.jpg" alt="Foto de perfil de chores-wav"></span>
+                <p><span>Vibe coding por:</span><strong>chores-wav</strong></p>
+              </div>
+              <h4 class="settings-about-agents-title">Utilizando os seguintes agentes:</h4>
+              <div class="settings-about-credit-list"><span>ChatGPT Codex</span><span>Google Antigravity</span></div>
+            </section>
+            <section class="settings-about-section" aria-labelledby="settings-about-links-title">
+              <h3 class="settings-about-section-title" id="settings-about-links-title">Links úteis</h3>
+              <a class="settings-about-repository" id="settings-about-repository" href="https://github.com/chores-wav/scryba" rel="noreferrer">Repositório do Scryba <span aria-hidden="true">↗</span></a>
+            </section>
+            <footer class="settings-about-copyright">O programa é livre, não tem direitos autorais e deve ser distribuído gratuitamente.</footer>
           </section>
           <section class="settings-tutorial-view" id="settings-tutorial-view" aria-labelledby="settings-tutorial-title" hidden>
             <header class="settings-tutorial-heading">
@@ -1322,7 +1529,7 @@
               <details>
                 <summary>2. Navegação e configurações</summary>
                 <div class="tutorial-chapter-content">
-                  <p>Use a sidebar para alternar entre Editor, Anotações, Planejador, Personagens, Mundo & Magias, Mural de Estética, Mapa Mental e as ferramentas de organização. O <strong>Pad de Áudio</strong> aparece em projetos RPG.</p>
+                  <p>Use a sidebar para alternar entre Editor, Anotações, Planejador, Personagens, Mundo, Magia, Mural de Estética, Mapa Mental e as ferramentas de organização. O <strong>Pad de Áudio</strong> aparece em projetos RPG.</p>
                   <p>Clique na seta do cabeçalho da sidebar para recolhê-la ou expandi-la. Os ícones continuam disponíveis quando ela está recolhida.</p>
                   <p>Abra <strong>Configurações</strong> pela engrenagem. Lá você pode escolher o tema, fonte do editor, pasta de armazenamento e se a sidebar inicia recolhida. A troca de tema atualiza a aparência das telas.</p>
                 </div>
@@ -1347,15 +1554,15 @@
               <details>
                 <summary>5. Personagens e fichas</summary>
                 <div class="tutorial-chapter-content">
-                  <p>Na tela <strong>Personagens</strong>, clique em <strong>+ Novo Personagem</strong>. Preencha nome, papel e resumo, escolha o tipo de ficha/sistema quando aplicável e adicione um retrato pelo seletor ou arrastando uma imagem para a área de retrato.</p>
+                  <p>Na tela <strong>Personagens</strong>, clique em <strong>+ Novo Personagem</strong>. Preencha nome, papel e resumo. Em campanhas RPG, a ficha segue o sistema definido na criação do projeto. Adicione um retrato pelo seletor ou arrastando uma imagem para a área de retrato.</p>
                   <p>Abra um card para ler a ficha. Use <strong>Editar</strong> para alterar seus dados. No menu do card há ações de organização, como copiar, duplicar ou excluir.</p>
-                  <p>Os campos da ficha variam conforme o sistema selecionado. Salve as alterações para atualizar a galeria do projeto.</p>
+                  <p>Os campos da ficha variam conforme o sistema da campanha. Salve as alterações para atualizar a galeria do projeto.</p>
                 </div>
               </details>
               <details>
-                <summary>6. Mundo, tópicos e magias</summary>
+                <summary>6. Mundo, tópicos e Magia</summary>
                 <div class="tutorial-chapter-content">
-                  <p>Em <strong>Mundo & Magias</strong>, use as abas para alternar entre os tópicos de worldbuilding e o grimório. Crie tópicos para registrar lugares, grupos, eventos e outras informações do cenário.</p>
+                  <p>Em <strong>Mundo</strong>, organize as localizações e seus tópicos. A tela <strong>Magia</strong> reúne o grimório de magias e rituais do projeto.</p>
                   <p>No grimório, crie uma magia e preencha os dados relevantes, incluindo tempo de conjuração, alcance, componentes, duração, efeito e lore. Clique no card para ver os detalhes; use editar ou excluir para mantê-lo atualizado.</p>
                 </div>
               </details>
@@ -1558,19 +1765,37 @@
   <!-- Scripts do Aplicativo -->
   <script src="js/icons.js"></script>
   <script src="js/sampleProjects.js"></script>
+  <script src="js/platform.js"></script>
   <script src="js/state.js"></script>
+  <script src="assets/npc-generator-data.js"></script>
+  <script src="assets/npc-generator-rules.js"></script>
   <script src="js/modules/projectManager.js"></script>
   <script src="js/modules/editor.js"></script>
   <script src="js/modules/notes.js"></script>
+  <script src="js/modules/zombicideChronicles.js"></script>
+  <script src="js/modules/mutantsMasterminds.js"></script>
   <script src="js/modules/characters.js"></script>
+  <script src="js/modules/dndHomebrewLibrary.js"></script>
   <script src="js/modules/worldbuilding.js"></script>
   <script src="js/modules/moodboard.js"></script>
+  <script src="js/modules/gallery.js"></script>
   <script src="js/modules/diagram.js"></script>
   <script src="js/modules/planner.js"></script>
   <script src="js/modules/familyTree.js"></script>
   <script src="js/modules/timeline.js"></script>
   <script src="js/modules/diceRoller.js"></script>
   <script src="js/modules/audioPad.js"></script>
+  <script src="js/modules/gm-events.js"></script>
+  <script src="js/modules/gmSystemAdapters.js"></script>
+  <script src="js/modules/gmPanel.js"></script>
+  <script src="js/modules/sessionHistory.js"></script>
+  <script src="assets/library/catalog.js"></script>
+  <script src="assets/spells/dnd5e-2024-ptbr.js"></script>
+  <script src="assets/bestiary/catalog.js"></script>
+  <script src="js/modules/bestiary-screen.js"></script>
+  <script src="assets/vendor/zip.min.js"></script>
+  <script src="js/modules/pdfBookCovers.js"></script>
+  <script src="js/modules/bookLibrary.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

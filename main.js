@@ -1,10 +1,101 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
 const zlib = require('zlib');
 const { pathToFileURL, fileURLToPath } = require('url');
+const { prepareProject } = require('./src/projectExporter');
+const { validateScrybaPackage } = require('./src/scrybaValidator');
+const { prepareImport, extractAndImport, recoverPendingImport, listIndexedProjects } = require('./src/projectImporter');
+const { pipeline } = require('node:stream/promises');
+const QRCode = require('qrcode');
+const { createLocalSyncServer } = require('./src/localSyncServer');
+const { createCharacterShareServer } = require('./src/characterShareServer');
+const { createCharacterEvolutionServer } = require('./src/characterEvolutionServer');
+const exportSessions = new Map();
+const importSessions = new Map();
+let activeLocalSync = null;
+let activeCharacterShare = null;
+let activeCharacterEvolution = null;
+let updatePromptOpen = false;
+autoUpdater.crossOriginHeaders = () => [];
+app.on('will-quit', () => {
+  closeTransmissionWindow();
+  activeLocalSync?.close().catch(() => {});
+  activeCharacterShare?.close().catch(() => {});
+  activeCharacterEvolution?.close().catch(() => {});
+  for (const session of exportSessions.values()) {
+    try { fs.rmSync(session.tempRoot, { recursive: true, force: true }); } catch (_) {}
+  }
+  exportSessions.clear();
+  for (const session of importSessions.values()) {
+    try { fs.rmSync(session.root, { recursive: true, force: true }); } catch (_) {}
+  }
+  importSessions.clear();
+});
 
 let mainWindow;
+let transmissionWindow = null;
+let transmissionDisplayId = null;
+let latestTransmissionData = { type: 'scene-board', payload: { projectTitle: '', accent: '', scenes: [] } };
+
+function cleanTransmissionRequest(request = {}) {
+  const cleanText = (input, limit = 500) => String(input ?? '').replace(/[\u0000-\u001f]/g, ' ').slice(0, limit);
+  const cleanImage = image => typeof image === 'string' && image.length <= 8_000_000 && (/^data:image\/(?:png|jpeg|webp);base64,/i.test(image) || /^file:\/\//i.test(image)) ? image : '';
+  const notice = Array.isArray(request.payload?.notice?.messages)
+    ? { id: cleanText(request.payload.notice.id, 100), messages: request.payload.notice.messages.slice(0, 8).map(message => cleanText(message, 500)) }
+    : null;
+  if (request.type === 'gallery-image') {
+    return {
+      type: 'gallery-image',
+      payload: {
+        projectTitle: cleanText(request.payload?.projectTitle, 160),
+        imageTitle: cleanText(request.payload?.imageTitle, 180),
+        imageSrc: cleanImage(request.payload?.imageSrc),
+        accent: cleanText(request.payload?.accent, 80)
+      }
+    };
+  }
+  if (request.type === 'combat-board') {
+    return { type: 'combat-board', payload: {
+      projectTitle: cleanText(request.payload?.projectTitle, 160), encounterTitle: cleanText(request.payload?.encounterTitle, 160), accent: cleanText(request.payload?.accent, 80),
+      ...(notice ? { notice } : {}),
+      round: Math.max(1, Math.min(999, Number(request.payload?.round) || 1)), currentName: cleanText(request.payload?.currentName, 120),
+      combatants: (Array.isArray(request.payload?.combatants) ? request.payload.combatants : []).slice(0, 100).map((item, index) => ({
+        turn: Math.max(1, Math.min(100, Number(item?.turn) || index + 1)), current: item?.current === true,
+        name: cleanText(item?.name || 'Combatente', 120), role: cleanText(item?.role, 160), kind: item?.kind === 'NPC' ? 'NPC' : 'PJ', imageSrc: cleanImage(item?.imageSrc),
+        initiative: Math.max(-100, Math.min(100, Number(item?.initiative) || 0)), defense: cleanText(item?.defense, 40), hpLabel: cleanText(item?.hpLabel || 'PV', 30),
+        currentHp: Math.max(0, Math.min(1000000, Number(item?.currentHp) || 0)), maxHp: Math.max(0, Math.min(1000000, Number(item?.maxHp) || 0)), tempHp: Math.max(0, Math.min(1000000, Number(item?.tempHp) || 0)), conditions: cleanText(item?.conditions, 240),
+        resources: (Array.isArray(item?.resources) ? item.resources : []).slice(0, 12).map(resource => ({ label: cleanText(resource?.label, 80), current: Math.max(0, Math.min(1000000, Number(resource?.current) || 0)), max: Math.max(0, Math.min(1000000, Number(resource?.max) || 0)) }))
+      }))
+    } };
+  }  if (request.type !== 'scene-board') throw new Error('Categoria de transmissão não reconhecida.');
+  return {
+    type: 'scene-board',
+    payload: {
+      projectTitle: cleanText(request.payload?.projectTitle, 160),
+      accent: cleanText(request.payload?.accent, 80),
+      ...(notice ? { notice } : {}),
+      scenes: (Array.isArray(request.payload?.scenes) ? request.payload.scenes : []).slice(0, 40).map(scene => ({
+      name: cleanText(scene?.name || 'Cena', 160),
+      location: cleanText(scene?.location, 240),
+      characters: (Array.isArray(scene?.characters) ? scene.characters : []).slice(0, 60).map(character => ({
+        name: cleanText(character?.name || 'Personagem', 120),
+        role: cleanText(character?.role, 160),
+        type: character?.type === 'npc' ? 'npc' : 'pc',
+        imageSrc: cleanImage(character?.imageSrc)
+      }))
+      }))
+    }
+  };
+}
+
+function closeTransmissionWindow() {
+  const current = transmissionWindow;
+  transmissionWindow = null;
+  transmissionDisplayId = null;
+  if (current && !current.isDestroyed()) current.close();
+}
 
 if (process.platform === 'win32') app.setAppUserModelId('com.scryba.desktop');
 
@@ -52,8 +143,49 @@ function createWindow() {
   mainWindow.setMenuBarVisibility(false);
 }
 
+function setupAutoUpdates() {
+  if (!app.isPackaged || process.platform !== 'win32') return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowDowngrade = false;
+  autoUpdater.on('error', error => {
+    console.warn('[Scryba auto-update] Verificação indisponível:', error?.message || error);
+  });
+  autoUpdater.on('update-downloaded', async info => {
+    if (updatePromptOpen || !mainWindow || mainWindow.isDestroyed()) return;
+    updatePromptOpen = true;
+    try {
+      const result = await dialog.showMessageBox(mainWindow, {
+        type: 'info',
+        title: 'Atualização pronta',
+        message: `O Scryba ${info.version} foi baixado.`,
+        detail: 'Você pode reiniciar agora ou instalar a atualização ao fechar o aplicativo.',
+        buttons: ['Reiniciar e atualizar', 'Ao fechar'],
+        defaultId: 0,
+        cancelId: 1
+      });
+      if (result.response === 0) autoUpdater.quitAndInstall();
+    } catch (error) {
+      console.warn('[Scryba auto-update] Não foi possível exibir a atualização:', error?.message || error);
+    } finally {
+      updatePromptOpen = false;
+    }
+  });
+
+  setTimeout(() => {
+    autoUpdater.checkForUpdates().catch(error => {
+      console.warn('[Scryba auto-update] Não foi possível consultar versões:', error?.message || error);
+    });
+  }, 5000);
+}
+
 app.whenReady().then(() => {
+  screen.on('display-removed', (_event, removedDisplay) => {
+    if (transmissionDisplayId === removedDisplay.id) closeTransmissionWindow();
+  });
   createWindow();
+  setupAutoUpdates();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -79,6 +211,97 @@ ipcMain.handle('app:get-version', () => {
   return `${parts[0] || '1'}.${parts[1] || '0'}`;
 });
 
+ipcMain.handle('app:open-external', async (_event, targetUrl) => {
+  try {
+    const url = new URL(String(targetUrl));
+    if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.pathname !== '/chores-wav/scryba') {
+      throw new Error('Link externo não permitido.');
+    }
+    await shell.openExternal(url.href);
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.handle('gm-transmission:list-displays', event => {
+  if (event.sender !== mainWindow?.webContents) throw new Error('Canal de transmissão indisponível.');
+  const primaryId = screen.getPrimaryDisplay().id;
+  return screen.getAllDisplays().map((display, index) => ({
+    id: display.id,
+    name: display.label || `Tela ${index + 1}`,
+    index: index + 1,
+    primary: display.id === primaryId,
+    width: display.bounds.width,
+    height: display.bounds.height,
+    x: display.bounds.x,
+    y: display.bounds.y
+  }));
+});
+
+ipcMain.handle('gm-transmission:start', async (event, { displayId, transmission } = {}) => {
+  if (event.sender !== mainWindow?.webContents) throw new Error('Canal de transmissão indisponível.');
+  const display = screen.getAllDisplays().find(item => String(item.id) === String(displayId));
+  if (!display) return { success: false, error: 'O monitor selecionado não está mais conectado.' };
+  let cleanRequest;
+  try { cleanRequest = cleanTransmissionRequest(transmission); }
+  catch (error) { return { success: false, error: error.message }; }
+  if (cleanRequest.type === 'gallery-image' && !cleanRequest.payload.imageSrc) return { success: false, error: 'A imagem não está disponível para transmissão.' };
+  if (transmissionWindow && !transmissionWindow.isDestroyed()) transmissionWindow.close();
+  latestTransmissionData = cleanRequest;
+  const target = new BrowserWindow({
+    x: display.bounds.x, y: display.bounds.y,
+    width: display.bounds.width, height: display.bounds.height,
+    show: false, frame: false, fullscreen: false,
+    backgroundColor: '#080b10', autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'src', 'transmission-preload.js'),
+      contextIsolation: true, nodeIntegration: false, sandbox: true
+    }
+  });
+  transmissionWindow = target;
+  transmissionDisplayId = display.id;
+  target.on('closed', () => {
+    if (transmissionWindow !== target) return;
+    transmissionWindow = null;
+    transmissionDisplayId = null;
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('gm-transmission:closed');
+  });
+  target.webContents.on('before-input-event', (inputEvent, input) => {
+    if (input.type === 'keyDown' && input.key === 'Escape') { inputEvent.preventDefault(); target.close(); }
+  });
+  target.webContents.once('did-finish-load', () => {
+    if (target.isDestroyed()) return;
+    target.webContents.send('gm-transmission:update', latestTransmissionData);
+    target.setBounds(display.bounds);
+    target.setFullScreen(true);
+    target.show();
+    target.focus();
+  });
+  try {
+    await target.loadFile(path.join(__dirname, 'src', 'transmission.html'));
+    return { success: true, displayId: display.id };
+  } catch (error) {
+    if (!target.isDestroyed()) target.close();
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.on('gm-transmission:update', (event, data) => {
+  if (event.sender !== mainWindow?.webContents || !transmissionWindow || transmissionWindow.isDestroyed()) return;
+  // Updates are only valid for the category that opened the current display.
+  // This also prevents a queued scene refresh from replacing a newly opened image.
+  if (data?.type !== latestTransmissionData.type) return;
+  try { latestTransmissionData = cleanTransmissionRequest(data); }
+  catch (_) { return; }
+  transmissionWindow.webContents.send('gm-transmission:update', latestTransmissionData);
+});
+
+ipcMain.handle('gm-transmission:stop', event => {
+  if (event.sender !== mainWindow?.webContents) throw new Error('Canal de transmissão indisponível.');
+  if (transmissionWindow && !transmissionWindow.isDestroyed()) transmissionWindow.close();
+  return { success: true };
+});
 ipcMain.handle('document:export-pdf', async (_event, { html, fileName }) => {
   if (typeof html !== 'string' || html.length > 80_000_000) {
     return { success: false, error: 'O documento está vazio ou excede o limite de exportação.' };
@@ -574,6 +797,248 @@ ipcMain.handle('project:load', async (event, folderPath) => {
   }
 });
 
+ipcMain.handle('project:prepare-scryba-export', async (event, projectData) => {
+  let tempRoot;
+  try {
+    if (!projectData?.id) throw new Error('Escolha um projeto válido para exportar.');
+    tempRoot = fs.mkdtempSync(path.join(app.getPath('temp'), 'scryba-package-'));
+    const tempPath = path.join(tempRoot, 'prepared.scryba');
+    const exportResult = await prepareProject({
+      projectData,
+      outputPath: tempPath,
+      appVersion: app.getVersion(),
+      onProgress: progress => { if (!event.sender.isDestroyed()) event.sender.send('project:export-progress', progress); }
+    });
+    const token = require('node:crypto').randomUUID();
+    exportSessions.set(token, { tempRoot, tempPath, title: projectData.title || 'projeto' });
+    return { success: true, token, warnings: exportResult.warnings };
+  } catch (error) {
+    if (tempRoot) { try { fs.rmSync(tempRoot, { recursive: true, force: true }); } catch (_) {} }
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.handle('project:save-scryba-export', async (_event, token) => {
+  const session = exportSessions.get(token);
+  if (!session) return { success: false, error: 'A exportação preparada expirou.' };
+  let targetPath; let targetCreated = false;
+  try {
+    const result = await dialog.showSaveDialog(mainWindow, {
+      title: 'Salvar projeto Scryba',
+      defaultPath: `${String(session.title).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')}.scryba`,
+      filters: [{ name: 'Projeto Scryba', extensions: ['scryba'] }]
+    });
+    if (result.canceled || !result.filePath) return { success: false, canceled: true };
+    targetPath = result.filePath;
+    const reserved = fs.openSync(targetPath, 'wx');
+    targetCreated = true;
+    fs.closeSync(reserved);
+    const output = fs.createWriteStream(targetPath, { flags: 'w' });
+    await pipeline(fs.createReadStream(session.tempPath), output);
+    const stat = fs.statSync(targetPath);
+    if (stat.size < 22) throw new Error('O arquivo exportado ficou incompleto.');
+    return { success: true, filePath: targetPath };
+  } catch (error) {
+    if (targetCreated && targetPath) { try { fs.rmSync(targetPath, { force: true }); } catch (_) {} }
+    return { success: false, error: error.code === 'EEXIST' ? 'O arquivo já existe. Escolha outro nome para preservar o backup anterior.' : error.message };
+  } finally {
+    exportSessions.delete(token);
+    try { fs.rmSync(session.tempRoot, { recursive: true, force: true }); } catch (_) {}
+  }
+});
+
+ipcMain.handle('project:cancel-scryba-export', async (_event, token) => {
+  const session = exportSessions.get(token);
+  if (!session) return { success: true };
+  exportSessions.delete(token);
+  try { fs.rmSync(session.tempRoot, { recursive: true, force: true }); return { success: true }; }
+  catch (error) { return { success: false, error: error.message }; }
+});
+
+ipcMain.handle('project:validate-scryba', async (event) => {
+  const selection = await dialog.showOpenDialog(mainWindow, {
+    title: 'Validar pacote Scryba',
+    properties: ['openFile'],
+    filters: [{ name: 'Pacote Scryba', extensions: ['scryba'] }, { name: 'Arquivos ZIP', extensions: ['zip'] }]
+  });
+  if (selection.canceled || !selection.filePaths.length) return { success: false, canceled: true };
+  const result = await validateScrybaPackage(selection.filePaths[0], {
+    onProgress: progress => { if (!event.sender.isDestroyed()) event.sender.send('project:validate-progress', progress); }
+  });
+  return { success: true, result };
+});
+
+function getConfiguredStorageRoot() {
+  const settings = JSON.parse(fs.readFileSync(getStorageSettingsPath(), 'utf8'));
+  const root = settings.storagePath;
+  const validation = validateStorageDirectory(root);
+  if (!validation.valid) throw new Error(validation.error || 'Configure uma pasta central de armazenamento antes de importar.');
+  return path.resolve(root);
+}
+
+ipcMain.handle('project:prepare-scryba-import', async event => {
+  let prepared;
+  try {
+    const selection = await dialog.showOpenDialog(mainWindow, {
+      title: 'Importar projeto Scryba', properties: ['openFile'],
+      filters: [{ name: 'Projeto Scryba', extensions: ['scryba'] }]
+    });
+    if (selection.canceled || !selection.filePaths.length) return { success: false, canceled: true };
+    const storageRoot = getConfiguredStorageRoot();
+    prepared = await prepareImport({
+      sourcePath: selection.filePaths[0], storageRoot, tempDirectory: app.getPath('temp'),
+      onProgress: progress => { if (!event.sender.isDestroyed()) event.sender.send('project:import-progress', progress); }
+    });
+    if (!prepared.success) {
+      if (prepared.cleanupRoot) fs.rmSync(prepared.cleanupRoot, { recursive: true, force: true });
+      return { success: false, error: prepared.error, validation: prepared.validation };
+    }
+    const token = require('node:crypto').randomUUID();
+    prepared.storageRoot = storageRoot;
+    importSessions.set(token, prepared);
+    return { success: true, token, preview: prepared.preview, conflict: prepared.conflict, storageLabel: storageRoot };
+  } catch (error) {
+    if (prepared?.root) { try { fs.rmSync(prepared.root, { recursive: true, force: true }); } catch (_) {} }
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.handle('project:commit-scryba-import', async (event, { token, strategy }) => {
+  const session = importSessions.get(token);
+  if (!session) return { success: false, error: 'A prévia expirou. Selecione o pacote novamente.' };
+  try {
+    const result = await extractAndImport(session, {
+      storageRoot: getConfiguredStorageRoot(), strategy,
+      confirmReplace: async project => {
+        const response = await dialog.showMessageBox(mainWindow, {
+          type: 'warning', buttons: ['Cancelar', 'Criar backup e substituir'], defaultId: 0, cancelId: 0,
+          title: 'Confirmar substituição do projeto',
+          message: `O projeto “${project.title}” possui o mesmo ID e conteúdo diferente.`,
+          detail: 'Uma cópia de segurança será criada antes da substituição. Esta operação não será feita silenciosamente.'
+        });
+        return response.response === 1;
+      },
+      onProgress: progress => { if (!event.sender.isDestroyed()) event.sender.send('project:import-progress', progress); }
+    });
+    return result;
+  } catch (error) {
+    return { success: false, error: error.message };
+  } finally {
+    importSessions.delete(token);
+    try { fs.rmSync(session.root, { recursive: true, force: true }); } catch (_) {}
+  }
+});
+
+ipcMain.handle('project:cancel-scryba-import', async (_event, token) => {
+  const session = importSessions.get(token);
+  if (!session) return { success: true };
+  importSessions.delete(token);
+  try { await fs.promises.rm(session.root, { recursive: true, force: true }); return { success: true }; }
+  catch (error) { return { success: false, error: error.message }; }
+});
+
+ipcMain.handle('sync:start-local-session', async (_event, projects) => {
+  try {
+    if (activeLocalSync) await activeLocalSync.close();
+    if (!Array.isArray(projects)) throw new Error('Não foi possível ler os projetos locais.');
+    const session = await createLocalSyncServer({
+      projects,
+      tempDirectory: app.getPath('temp'),
+      prepareExport: (project, outputPath) => prepareProject({ projectData: project, outputPath, appVersion: app.getVersion() }),
+      prepareIncoming: async sourcePath => {
+        const storageRoot = getConfiguredStorageRoot();
+        try {
+          const prepared = await prepareImport({ sourcePath, storageRoot, tempDirectory: app.getPath('temp') });
+          if (!prepared.success) {
+            if (prepared.cleanupRoot) await fs.promises.rm(prepared.cleanupRoot, { recursive: true, force: true });
+            throw new Error(prepared.error || 'O pacote recebido não pôde ser validado.');
+          }
+          prepared.storageRoot = storageRoot;
+          return prepared;
+        } finally {
+          await fs.promises.rm(sourcePath, { force: true }).catch(() => {});
+        }
+      },
+      commitIncoming: async (prepared, strategy) => {
+        try {
+          const result = await extractAndImport(prepared, {
+            storageRoot: getConfiguredStorageRoot(), strategy
+          });
+          if (result.success && mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('sync:project-imported', result.project);
+          return result;
+        } finally {
+          await fs.promises.rm(prepared.root, { recursive: true, force: true }).catch(() => {});
+        }
+      },
+      cancelIncoming: prepared => fs.promises.rm(prepared.root || prepared.cleanupRoot, { recursive: true, force: true })
+    });
+    activeLocalSync = session;
+    if (!session.host) throw new Error('Não encontrei um endereço IPv4 local. Conecte o computador à mesma rede do celular e tente novamente.');
+    const payload = JSON.stringify({ type: 'scryba-sync', hosts: session.addresses, host: session.host, port: session.port, token: session.sessionToken, key: session.encryptionKey });
+    const qrDataUrl = await QRCode.toDataURL(payload, { errorCorrectionLevel: 'M', margin: 2, width: 300 });
+    return { success: true, host: session.host, addresses: session.addresses, port: session.port, qrDataUrl, expiresAt: session.expiresAt };
+  } catch (error) {
+    if (activeLocalSync) { await activeLocalSync.close().catch(() => {}); activeLocalSync = null; }
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.handle('sync:stop-local-session', async () => {
+  if (activeLocalSync) await activeLocalSync.close();
+  activeLocalSync = null;
+  return { success: true };
+});
+
+ipcMain.handle('character-share:start', async () => {
+  try {
+    if (activeCharacterShare) await activeCharacterShare.close();
+    const session = await createCharacterShareServer({
+      onCharacterShare: transfer => {
+        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('character-share:incoming', transfer);
+      }
+    });
+    activeCharacterShare = session;
+    const payload = JSON.stringify({ type:'scryba-character-share', hosts:[session.host], host:session.host, port:session.port, token:session.token, key:session.key });
+    const qrDataUrl = await QRCode.toDataURL(payload, { errorCorrectionLevel:'M', margin:2, width:300 });
+    return { success:true, host:session.host, port:session.port, qrDataUrl, expiresAt:session.expiresAt };
+  } catch (error) {
+    await activeCharacterShare?.close().catch(() => {});
+    activeCharacterShare = null;
+    return { success:false, error:error.message };
+  }
+});
+
+ipcMain.handle('character-share:resolve', async (_event, transferId) => {
+  const resolved = activeCharacterShare?.resolveCharacterShare(transferId) || false;
+  activeCharacterShare = null;
+  return { success:resolved };
+});
+ipcMain.handle('character-share:stop', async () => {
+  await activeCharacterShare?.close().catch(() => {});
+  activeCharacterShare = null;
+  return { success:true };
+});
+
+ipcMain.handle('character-evolution:start', async (_event, evolution) => {
+  try {
+    await activeCharacterEvolution?.close().catch(() => {});
+    const session = await createCharacterEvolutionServer(evolution);
+    activeCharacterEvolution = session;
+    const payload = JSON.stringify({ type:'scryba-character-evolution', hosts:[session.host], host:session.host, port:session.port, token:session.token, key:session.key });
+    const qrDataUrl = await QRCode.toDataURL(payload, { errorCorrectionLevel:'M', margin:2, width:300 });
+    return { success:true, host:session.host, port:session.port, qrDataUrl, expiresAt:session.expiresAt };
+  } catch (error) {
+    await activeCharacterEvolution?.close().catch(() => {});
+    activeCharacterEvolution = null;
+    return { success:false, error:error.message };
+  }
+});
+ipcMain.handle('character-evolution:stop', async () => {
+  await activeCharacterEvolution?.close().catch(() => {});
+  activeCharacterEvolution = null;
+  return { success:true };
+});
+
 function safeProjectFolderName(title) {
   const cleaned = String(title || 'Projeto sem nome')
     .trim()
@@ -650,6 +1115,42 @@ function validateStorageDirectory(folderPath) {
   }
 }
 
+ipcMain.handle('project:delete-folder', (_event, { folderPath, projectId } = {}) => {
+  try {
+    const settings = JSON.parse(fs.readFileSync(getStorageSettingsPath(), 'utf-8'));
+    const storagePath = settings.storagePath;
+    const validation = validateStorageDirectory(storagePath);
+    if (!validation.valid) throw new Error(validation.error || 'A pasta central de projetos não está disponível.');
+    if (!folderPath || !projectId) throw new Error('O projeto ou a pasta a excluir é inválido.');
+
+    const storageRoot = fs.realpathSync(storagePath);
+    const candidatePath = path.resolve(storageRoot, folderPath);
+    const candidateRelative = path.relative(storageRoot, candidatePath);
+    if (!candidateRelative || candidateRelative === '..' || candidateRelative.startsWith('..' + path.sep) || path.isAbsolute(candidateRelative)) {
+      throw new Error('A exclusão está limitada a uma pasta de projeto dentro do armazenamento central.');
+    }
+    if (!fs.existsSync(candidatePath)) return { success: true, missing: true };
+    if (fs.lstatSync(candidatePath).isSymbolicLink() || !fs.statSync(candidatePath).isDirectory()) {
+      throw new Error('O caminho do projeto não é uma pasta válida.');
+    }
+
+    const projectPath = fs.realpathSync(candidatePath);
+    const realRelative = path.relative(storageRoot, projectPath);
+    if (!realRelative || realRelative === '..' || realRelative.startsWith('..' + path.sep) || path.isAbsolute(realRelative)) {
+      throw new Error('A exclusão está limitada a uma pasta de projeto dentro do armazenamento central.');
+    }
+    const projectFile = path.join(projectPath, 'project.json');
+    if (!fs.existsSync(projectFile)) throw new Error('O arquivo do projeto não foi encontrado; a pasta foi preservada.');
+    const savedProject = JSON.parse(fs.readFileSync(projectFile, 'utf-8'));
+    if (savedProject.id !== projectId) throw new Error('O ID do projeto não corresponde ao conteúdo da pasta; nada foi excluído.');
+
+    fs.rmSync(projectPath, { recursive: true, force: false, maxRetries: 3, retryDelay: 100 });
+    return { success: true, deletedPath: projectPath };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+});
+
 ipcMain.handle('storage:get-location', () => {
   try {
     const settingsPath = getStorageSettingsPath();
@@ -689,18 +1190,19 @@ ipcMain.handle('storage:set-location', (event, folderPath) => {
   }
 });
 
-ipcMain.handle('storage:load-index', (event, folderPath) => {
+ipcMain.handle('storage:load-index', async (event, folderPath) => {
   try {
+    await recoverPendingImport(folderPath);
     const indexPath = path.join(folderPath, 'projects-index.json');
+    let discovered = [];
     if (fs.existsSync(indexPath)) {
       const projects = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
-      return { success: true, projects: Array.isArray(projects) ? projects : [] };
+      discovered = Array.isArray(projects) ? projects : [];
     }
-    const discovered = [];
     const directProjectPath = path.join(folderPath, 'project.json');
     if (fs.existsSync(directProjectPath)) {
       const project = JSON.parse(fs.readFileSync(directProjectPath, 'utf-8'));
-      if (project?.id) discovered.push({ id: project.id, title: project.title, type: project.type, folderPath });
+      if (project?.id && !discovered.some(item => item.id === project.id)) discovered.push({ id: project.id, title: project.title, type: project.type, folderPath });
     }
     const projectDirectories = [folderPath, path.join(folderPath, 'projects')];
     for (const projectsDirectory of projectDirectories) {
@@ -712,8 +1214,23 @@ ipcMain.handle('storage:load-index', (event, folderPath) => {
         if (!fs.existsSync(projectPath)) continue;
         try {
           const project = JSON.parse(fs.readFileSync(projectPath, 'utf-8'));
-          if (project?.id && !discovered.some(item => item.id === project.id)) {
-            discovered.push({ id: project.id, title: project.title, type: project.type, folderPath: projectFolder });
+          if (project?.id) {
+            const existingIndex = discovered.findIndex(item => item.id === project.id);
+            if (existingIndex < 0) discovered.push({ id: project.id, title: project.title, type: project.type, folderPath: projectFolder });
+            else {
+              const indexed = discovered[existingIndex];
+              const indexedFolder = indexed.folderPath
+                ? (path.isAbsolute(indexed.folderPath) ? indexed.folderPath : path.resolve(folderPath, indexed.folderPath))
+                : '';
+              let indexedProjectIsValid = false;
+              if (indexedFolder) {
+                try {
+                  const indexedProject = JSON.parse(fs.readFileSync(path.join(indexedFolder, 'project.json'), 'utf-8'));
+                  indexedProjectIsValid = indexedProject?.id === indexed.id;
+                } catch (_) {}
+              }
+              if (!indexedProjectIsValid) discovered[existingIndex] = { id: project.id, title: project.title, type: project.type, folderPath: projectFolder };
+            }
           }
         } catch (error) {
           console.warn('Arquivo de projeto ignorado durante a recuperação:', projectPath, error.message);

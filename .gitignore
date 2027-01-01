@@ -10,6 +10,7 @@ yarn-error.log*
 dist/
 out/
 build/
+.secrets/
 
 # Arquivos do Sistema Operacional
 .DS_Store

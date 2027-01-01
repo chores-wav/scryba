@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "canonicalization": "RFC8785",
+  "syncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+  "project": {
+    "type": "book",
+    "title": "Caderno das Marés",
+    "description": "Fixture fictícia de escrita.",
+    "data": {
+      "chapters": [
+        {
+          "syncEntityId": "chapter-universal-1",
+          "title": "A ponte",
+          "content": [{ "type": "paragraph", "text": "A maré subiu antes do amanhecer." }]
+        }
+      ],
+      "planner": { "wordGoal": 12000, "acts": [] },
+      "notes": [{ "syncEntityId": "note-universal-1", "text": "Rever o desfecho." }]
+    }
+  },
+  "entityIds": [
+    { "entityType": "chapter", "syncEntityId": "chapter-universal-1" },
+    { "entityType": "note", "syncEntityId": "note-universal-1" }
+  ],
+  "assets": [
+    { "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", "size": 5, "mediaType": "audio/wav" },
+    { "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881", "size": 1, "mediaType": "image/png" }
+  ],
+  "resources": [
+    { "reference": "/data/audio", "status": "included", "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", "size": 5, "mediaType": "audio/wav" },
+    { "reference": "/data/cover", "status": "included", "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881", "size": 1, "mediaType": "image/png" },
+    { "reference": "/data/external", "status": "external", "uri": "https://example.invalid/fixture.png" },
+    { "reference": "/data/inlinePreview", "status": "included", "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881", "size": 1, "mediaType": "image/png" }
+  ],
+  "opaquePayloads": [
+    {
+      "opaqueId": "aa9c781b-a3b6-44d1-bf66-490a3e3a9d8c",
+      "namespace": "scryba.platform.desktop.custom-module",
+      "kind": "unknown-module",
+      "originPlatform": "desktop",
+      "logicalLocation": "project/tools/custom-module",
+      "references": ["custom-module-thumbnail"],
+      "sha256": "6d229884c1268bb0ab32d8da315d0fe52f9147228bd830a37bc9fb28a954940d"
+    }
+  ],
+  "tombstones": [],
+  "participants": [],
+  "conflicts": []
+}

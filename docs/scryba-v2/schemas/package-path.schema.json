@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/package-path.schema.json",
+  "title": "Scryba v2 normalized ZIP package path",
+  "description": "The scryba-package-path format is a semantic format: validator implementations must apply the path rules in FORMAT.md.",
+  "type": "string",
+  "minLength": 1,
+  "format": "scryba-package-path",
+  "pattern": "^(?=(?:project|platforms|tools|assets|opaque|history|sync|extensions)/)(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*//)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*[<>:\"|?*])[^\\u0000-\\u001f]+$"
+}

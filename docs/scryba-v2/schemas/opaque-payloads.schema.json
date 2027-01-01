@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/opaque-payloads.schema.json",
+  "title": "Scryba v2 opaque payload registry",
+  "type": "object",
+  "required": ["schemaVersion", "syncId", "payloads"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "syncId": { "type": "string", "format": "uuid" },
+    "payloads": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["opaqueId", "namespace", "kind", "origin", "status", "references", "canonicalParticipation"],
+        "properties": {
+          "opaqueId": { "type": "string", "format": "uuid" },
+          "namespace": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["unknown-field", "unknown-module", "platform-data", "binary", "resource", "metadata", "legacy"] },
+          "status": { "enum": ["retained", "unavailable"] },
+          "origin": {
+            "type": "object",
+            "required": ["platform", "logicalLocation"],
+            "properties": {
+              "platform": { "enum": ["desktop", "mobile", "legacy", "unknown"] },
+              "adapterId": { "type": "string", "minLength": 1 },
+              "adapterVersion": { "type": "string", "minLength": 1 },
+              "logicalLocation": { "type": "string", "minLength": 1 },
+              "jsonPointer": { "type": "string" },
+              "moduleId": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": true
+          },
+          "contentPath": { "$ref": "https://scryba.invalid/schemas/v2/package-path.schema.json" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "size": { "type": "integer", "minimum": 0, "maximum": 262144000 },
+          "mediaType": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "encoding": { "enum": ["raw-bytes", "utf8-json"] },
+          "references": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+          "canonicalParticipation": { "enum": ["included", "device-local"] },
+          "deviceLocalReason": { "type": "string", "minLength": 1 }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "retained" } }, "required": ["status"] },
+            "then": { "required": ["contentPath", "sha256", "size", "mediaType"] }
+          },
+          {
+            "if": { "properties": { "status": { "const": "unavailable" } }, "required": ["status"] },
+            "then": { "required": ["reason"], "not": { "required": ["contentPath"] } }
+          },
+          {
+            "if": { "properties": { "canonicalParticipation": { "const": "device-local" } }, "required": ["canonicalParticipation"] },
+            "then": { "required": ["deviceLocalReason"] }
+          }
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

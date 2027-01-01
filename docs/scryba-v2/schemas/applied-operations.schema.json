@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/applied-operations.schema.json",
+  "title": "Scryba v2 applied operation ledger",
+  "type": "object",
+  "required": ["schemaVersion", "syncId", "operations"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "syncId": { "type": "string", "format": "uuid" },
+    "operations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["operationId", "operationHash", "changesetId", "resultBaseId"],
+        "properties": {
+          "operationId": { "type": "string", "format": "uuid" },
+          "operationHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "changesetId": { "type": "string", "format": "uuid" },
+          "resultBaseId": { "type": "string", "format": "uuid" },
+          "appliedAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

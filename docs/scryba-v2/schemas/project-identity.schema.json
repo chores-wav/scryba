@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/project-identity.schema.json",
+  "title": "Scryba v2 project identity",
+  "type": "object",
+  "required": ["schemaVersion", "syncId", "projectIds", "entityIds"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "syncId": { "type": "string", "format": "uuid" },
+    "identityGeneration": { "type": "integer", "minimum": 1 },
+    "legacyOrigin": {
+      "type": ["object", "null"],
+      "properties": {
+        "formatVersion": { "const": 1 },
+        "localProjectId": { "type": "string", "minLength": 1 },
+        "sourcePackageSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "projectIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["platform", "localProjectId"],
+        "properties": {
+          "platform": { "enum": ["desktop", "mobile"] },
+          "deviceId": { "type": "string", "minLength": 1 },
+          "localProjectId": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": true
+      }
+    },
+    "entityIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["entityType", "syncEntityId", "localIds"],
+        "properties": {
+          "entityType": { "type": "string", "minLength": 1 },
+          "syncEntityId": { "type": "string", "minLength": 1 },
+          "localIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "required": ["platform", "localId"],
+              "properties": {
+                "platform": { "enum": ["desktop", "mobile"] },
+                "deviceId": { "type": "string", "minLength": 1 },
+                "localId": { "type": "string", "minLength": 1 }
+              },
+              "additionalProperties": true
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

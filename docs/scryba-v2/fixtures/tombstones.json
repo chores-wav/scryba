@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "syncId": "27fb9c9b-e2a7-45e0-8d14-cd300f4bf37b",
+  "baseId": "9d3c9dd4-66c0-47e8-8680-94c7aac1ffdf",
+  "tombstones": [
+    {
+      "tombstoneId": "c0c6c5e1-aa9a-47b6-a91b-7456f591bef8",
+      "target": { "entityType": "note", "entityId": "note-old" },
+      "baseId": "9d3c9dd4-66c0-47e8-8680-94c7aac1ffdf",
+      "operationId": "0a9c781b-a3b6-44d1-bf66-490a3e3a9d8c",
+      "actorDeviceId": "mobile-fixture",
+      "sequence": 4,
+      "causalContext": { "mobile-fixture": 3, "desktop-fixture": 2 },
+      "acknowledgements": []
+    }
+  ]
+}

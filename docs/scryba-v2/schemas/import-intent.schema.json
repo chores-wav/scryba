@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/import-intent.schema.json",
+  "title": "Scryba v2 explicit project import intent",
+  "type": "object",
+  "required": ["mode", "sourceSyncId", "resultSyncId", "entityIdentityPolicy"],
+  "properties": {
+    "mode": { "enum": ["link", "restore-backup", "independent-copy"] },
+    "sourceSyncId": { "type": "string", "format": "uuid" },
+    "resultSyncId": { "type": "string", "format": "uuid" },
+    "entityIdentityPolicy": { "enum": ["preserve", "regenerate"] },
+    "requiresResync": { "type": "boolean" }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "mode": { "const": "link" },
+        "entityIdentityPolicy": { "const": "preserve" },
+        "requiresResync": { "const": true }
+      },
+      "required": ["requiresResync"]
+    },
+    {
+      "properties": {
+        "mode": { "const": "restore-backup" },
+        "entityIdentityPolicy": { "const": "preserve" },
+        "requiresResync": { "const": true }
+      },
+      "required": ["requiresResync"]
+    },
+    {
+      "properties": {
+        "mode": { "const": "independent-copy" },
+        "entityIdentityPolicy": { "const": "regenerate" },
+        "requiresResync": { "const": false }
+      },
+      "required": ["requiresResync"]
+    }
+  ],
+  "additionalProperties": false
+}

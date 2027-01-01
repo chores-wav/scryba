@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "syncId": "f5c5364e-cb1e-49f7-86c1-c579fb2358b1",
+  "type": "rpg",
+  "title": "Arquivo de Teste Completo",
+  "description": "Fixture fictícia com módulos diversos.",
+  "data": {
+    "chapters": [{ "id": "chapter-1", "blocks": [{ "type": "heading", "level": 1, "text": "Sessão zero" }] }],
+    "notes": [{ "id": "note-1", "text": "Perguntar sobre o mapa." }],
+    "planner": { "goals": [], "tasks": [], "acts": [], "plannedChapters": [] },
+    "characters": [{ "id": "character-1", "name": "Lume", "sheet": { "unknownRule": true } }],
+    "world": { "entries": [], "customCategory": [{ "id": "world-x", "text": "Futuro módulo" }] },
+    "spells": [{ "id": "spell-1", "name": "Luz Fria" }],
+    "moodboard": [{ "id": "image-1", "resourceId": "asset-image" }],
+    "familyTrees": [{ "id": "tree-1", "members": [] }],
+    "timeline": [{ "id": "event-1", "title": "O sinal" }],
+    "diagram": { "nodes": [], "connections": [] },
+    "audioPad": { "tracks": [{ "id": "audio-1", "resourceId": "asset-audio" }] },
+    "quickNotes": { "pinned": ["note-1"] }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scryba.invalid/schemas/v2/sync-base.schema.json",
+  "title": "Scryba v2 common synchronization base",
+  "type": "object",
+  "required": ["schemaVersion", "syncId", "baseId", "participants", "stateHash", "canonicalization", "sourceCompleteness"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "syncId": { "type": "string", "format": "uuid" },
+    "baseId": { "type": "string", "format": "uuid" },
+    "participants": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["deviceId", "platform", "localProjectId", "participantGeneration", "status", "acknowledgedSequence", "stateHash"],
+        "properties": {
+          "deviceId": { "type": "string", "minLength": 1 },
+          "platform": { "enum": ["desktop", "mobile"] },
+          "localProjectId": { "type": "string", "minLength": 1 },
+          "participantGeneration": { "type": "integer", "minimum": 1 },
+          "status": { "enum": ["active", "revoked", "needsResync"] },
+          "acknowledgedSequence": { "type": "integer", "minimum": 0 },
+          "stateHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "canonicalization": { "const": "RFC8785-SHA256" },
+          "revokedAtBaseId": { "type": "string", "format": "uuid" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "stateHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "portableHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "sourceCompleteness": { "const": "complete" },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": true
+}

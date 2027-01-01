@@ -1,13 +1,15 @@
 {
   "name": "scryba",
-  "version": "1.0.0",
+  "version": "1.0.4",
   "description": "Scryba - Estúdio Desktop de Escrita & RPG",
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
+    "start": "node scripts/start-electron.js",
     "bump": "node scripts/bump-version.js",
     "test": "node --test",
-    "dist:win": "electron-builder --win nsis"
+    "updates:keygen": "node scripts/create-update-key.js",
+    "dist:win": "node scripts/build-windows-update.js",
+    "dist:win:portable": "electron-builder --win portable --x64"
   },
   "keywords": [
     "editor",
@@ -20,8 +22,9 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "ajv": "^8.20.0",
     "electron": "^44.9.1",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "27.0.0-alpha.18"
   },
   "build": {
     "appId": "com.scryba.desktop",
@@ -30,13 +33,8 @@
     "directories": {
       "output": "dist"
     },
-    "files": [
-      "main.js",
-      "preload.js",
-      "src/**/*",
-      "package.json"
-    ],
     "win": {
+      "verifyUpdateCodeSignature": false,
       "target": [
         {
           "target": "nsis",
@@ -56,6 +54,33 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Scryba",
       "deleteAppDataOnUninstall": false
+    },
+    "fileOptions": {
+      "files": [
+        "main.js",
+        "preload.js",
+        "src/**/*",
+        "package.json"
+      ]
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "chores-wav",
+        "repo": "scryba"
+      }
+    ],
+    "electronDist": "node_modules/electron/dist"
+  },
+  "dependencies": {
+    "@zip.js/zip.js": "^2.24.0",
+    "electron-updater": "^7.0.0-alpha.17",
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4"
+  },
+  "overrides": {
+    "@electron/rebuild": {
+      "node-gyp": "^13.2.0"
     }
   }
 }
